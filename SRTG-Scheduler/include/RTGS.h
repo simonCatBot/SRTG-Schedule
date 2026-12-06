@@ -188,17 +188,17 @@ struct jobBackupList
 //! \brief backup job scheduled info
 typedef struct jobBackupList genericBackupNode;
 
-// global variables
-int GLOBAL_RTGS_METHOD;
-int GLOBAL_GPU_JOBS;
-int GLOBAL_CPU_JOBS;
-int GLOBAL_RELEASE_TIME[MAX_RUN_TIME];
-int GLOBAL_MAX_PROCESSORS;
-int GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT;
-genericBackupNode *GLOBAL_preScheduleList;
+// global variables (declarations only; definitions are in RTGS-globals.c)
+extern int GLOBAL_RTGS_METHOD;
+extern int GLOBAL_GPU_JOBS;
+extern int GLOBAL_CPU_JOBS;
+extern int GLOBAL_RELEASE_TIME[MAX_RUN_TIME];
+extern int GLOBAL_MAX_PROCESSORS;
+extern int GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT;
+extern genericBackupNode *GLOBAL_preScheduleList;
 
 // debug message setup variable
-int GLOBAL_RTGS_DEBUG_MSG; // debug mode information: 0 - TurnOff, 1 - Basic Debug Info, 2 - Detailed Debug Info, 3 - extended Debug Information
+extern int GLOBAL_RTGS_DEBUG_MSG; // debug mode information: 0 - TurnOff, 1 - Basic Debug Info, 2 - Detailed Debug Info, 3 - extended Debug Information
 
 //! \brief RTG-scheduler main function
 int scheduler_main(char *jobsListFileName, char *releaseTimeFilename, int schedulerMode);

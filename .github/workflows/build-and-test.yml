@@ -1,0 +1,131 @@
+name: Build, Test, and Coverage
+
+on:
+  push:
+    branches:
+      - version-2.0
+      - phase-0-baseline
+  pull_request:
+    branches:
+      - version-2.0
+
+jobs:
+  build-and-test:
+    name: Build and run CTest regression
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: SRTG-Scheduler
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential python3
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build -- -j$(nproc)
+
+      - name: Test
+        run: cd build && ctest --output-on-failure | tee ctest-output.log
+
+      - name: CTest summary
+        run: |
+          cd build
+          echo "## CTest Summary" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^\s*\d+/\d+ Test" ctest-output.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          tail -5 ctest-output.log >> "$GITHUB_STEP_SUMMARY"
+
+  coverage:
+    name: Code coverage
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: SRTG-Scheduler
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential python3 lcov
+
+      - name: Configure with coverage
+        run: cmake -DCMAKE_C_FLAGS="-Wall -fprofile-arcs -ftest-coverage -std=c99" -S . -B build-coverage
+
+      - name: Build with coverage
+        run: cmake --build build-coverage -- -j$(nproc)
+
+      - name: Run regression tests
+        run: cd build-coverage && ctest --output-on-failure | tee ctest-output.log
+
+      - name: CTest summary
+        run: |
+          cd build-coverage
+          echo "## CTest Summary (coverage build)" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^\s*\d+/\d+ Test" ctest-output.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          tail -5 ctest-output.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run extensive coverage script
+        run: |
+          cd build-coverage
+          bash ../testScripts/runCodeCoverage.sh > coverage-run.log 2>&1 || {
+            echo "Coverage script failed; tail of output:";
+            tail -50 coverage-run.log;
+            exit 1;
+          }
+          echo "Coverage script completed successfully"
+
+      - name: Run method coverage supplement
+        run: |
+          cd build-coverage
+          bash ../testScripts/runMethodCoverage.sh > method-coverage.log 2>&1 || {
+            echo "Method coverage script failed; tail of output:";
+            tail -50 method-coverage.log;
+            exit 1;
+          }
+          echo "Method coverage script completed successfully"
+
+      - name: Collect coverage
+        run: |
+          cd build-coverage
+          lcov --directory . --capture --output-file coverage.info
+          lcov --remove coverage.info '/usr/*' --output-file coverage.info
+          lcov --remove coverage.info '*/tests/*' --output-file coverage.info
+          echo "## Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          lcov --summary coverage.info >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Per-file coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '| File | Line Coverage |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|------|---------------|' >> "$GITHUB_STEP_SUMMARY"
+          lcov --list coverage.info | grep -E '^ ' | sed -E 's/^ *//; s/\|/ | /g' | while IFS= read -r line; do
+            file=$(echo "$line" | awk -F'|' '{print $1}')
+            pct=$(echo "$line" | awk -F'|' '{print $2}')
+            echo "| $file | $pct |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Generate HTML report
+        run: |
+          cd build-coverage
+          genhtml coverage.info --output-directory coverage-report
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: SRTG-Scheduler/build-coverage/coverage-report
+          if-no-files-found: error

@@ -77,6 +77,7 @@ static void show_usage()
 	printf("			3 - Event Aware Scheduler with Bias\n");
 	printf("			4 - Event Aware Scheduler with Bias and Bias Prediction\n");
 	printf("			5 - Event Aware Scheduler with Bias and Improved Bias Prediction\n");
+	printf("\t\t\t99 - Run Modes 1 through 5 sequentially for comparison\n");
 	printf("\n");
 	printf("The Methods Supported: <options>\n");
 	printf("\tThe arguments:\n");
