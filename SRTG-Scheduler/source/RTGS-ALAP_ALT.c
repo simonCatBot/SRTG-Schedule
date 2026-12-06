@@ -5,6 +5,52 @@
 
 #include"RTGS.h"
 
+/* Phase 1 helpers for rollback of preScheduleList mutations (#13) */
+static int preScheduleList_count(genericBackupNode *head)
+{
+	int count = 0;
+	while (head != NULL) {
+		count++;
+		head = head->next;
+	}
+	return count;
+}
+
+static void preScheduleList_backup(genericBackupNode *head, int *backup, int max)
+{
+	int i = 0;
+	while (head != NULL && i < max) {
+		backup[i++] = head->processors_allocated;
+		head = head->next;
+	}
+}
+
+static void preScheduleList_restore(genericBackupNode *head, const int *backup, int max)
+{
+	int i = 0;
+	while (head != NULL && i < max) {
+		head->processors_allocated = backup[i++];
+		head = head->next;
+	}
+}
+
+static int alap_advanced_reject_job(
+	int jobNumber,
+	jobAttributes *jobAttributesList,
+	int processors_available)
+{
+	jobAttributesList[jobNumber].schedule_hardware = 2;
+	jobAttributesList[jobNumber].rescheduled_execution = -1;
+	jobAttributesList[jobNumber].completion_time = -1;
+	jobAttributesList[jobNumber].scheduled_execution = -1;
+	GLOBAL_CPU_JOBS++;
+	if (GLOBAL_RTGS_DEBUG_MSG > 1) {
+		printf("ALAP advanced: The Job:%d Cannot be scheduled\n", jobNumber);
+		printf("ALAP advanced: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
+	}
+	return processors_available;
+}
+
 int ALAP_advanced
 (
 	jobAttributes *jobAttributesList,
@@ -28,6 +74,9 @@ int ALAP_advanced
 
 	scheduledResourceNode *localProcessorsAllocatedList = *processorsAllocatedList;
 	genericBackupNode *lastALAPJobScheduled = GLOBAL_preScheduleList;
+	int preScheduleList_originalCount = preScheduleList_count(GLOBAL_preScheduleList);
+	int preScheduleList_allocBackup[MAX_JOBS];
+	preScheduleList_backup(GLOBAL_preScheduleList, preScheduleList_allocBackup, MAX_JOBS);
 
 	// fail case return
 	if (present_time >= job_release_time) {
@@ -98,6 +147,10 @@ int ALAP_advanced
 			}
 			GLOBAL_preScheduleList = insert_preScheduledJob_list(GLOBAL_preScheduleList, job_release_time, processor_release_time,
 				processorsInUse, jobNumber);
+			if (preScheduleList_count(GLOBAL_preScheduleList) == preScheduleList_originalCount) {
+				preScheduleList_restore(GLOBAL_preScheduleList, preScheduleList_allocBackup, MAX_JOBS);
+				return alap_advanced_reject_job(jobNumber, jobAttributesList, processors_available);
+			}
 			job_queue_handler(processorsInUse, job_release_time, processor_release_time,
 				schedule_method, jobNumber, jobScheduledQueueList);
 			return processors_available;
@@ -130,6 +183,10 @@ int ALAP_advanced
 			}
 			GLOBAL_preScheduleList = insert_preScheduledJob_list(GLOBAL_preScheduleList, job_release_time, processor_release_time,
 				processorsInUse, jobNumber);
+			if (preScheduleList_count(GLOBAL_preScheduleList) == preScheduleList_originalCount) {
+				preScheduleList_restore(GLOBAL_preScheduleList, preScheduleList_allocBackup, MAX_JOBS);
+				return alap_advanced_reject_job(jobNumber, jobAttributesList, processors_available);
+			}
 			job_queue_handler(processorsInUse, job_release_time, processor_release_time,
 				schedule_method, jobNumber, jobScheduledQueueList);
 			return processors_available;
@@ -164,6 +221,10 @@ int ALAP_advanced
 				}
 				GLOBAL_preScheduleList = insert_preScheduledJob_list(GLOBAL_preScheduleList, job_release_time, processor_release_time,
 					processorsInUse, jobNumber);
+				if (preScheduleList_count(GLOBAL_preScheduleList) == preScheduleList_originalCount) {
+					preScheduleList_restore(GLOBAL_preScheduleList, preScheduleList_allocBackup, MAX_JOBS);
+					return alap_advanced_reject_job(jobNumber, jobAttributesList, processors_available);
+				}
 				job_queue_handler(processorsInUse, job_release_time, processor_release_time,
 					schedule_method, jobNumber, jobScheduledQueueList);
 				return processors_available;
