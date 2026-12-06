@@ -8,7 +8,7 @@ and the CTest unit tests on a coverage-enabled build.
 
 | Metric   | Coverage |
 |----------|----------|
-| Lines    | 93.6 %   |
+| Lines    | 94.7 %   |
 | Functions| 100 %    |
 
 ## Per-file line coverage
@@ -30,8 +30,8 @@ and the CTest unit tests on a coverage-enabled build.
 | RTGS-mode_2.c              | 93.2 %   |
 | RTGS-mode_5.c              | 93.1 %   |
 | RTGS-helper_functions.c    | 90.5 %   |
-| RTGS-dispatch.c            | 84.2 %   |
-| RTGS-AEAP_ALT.c            | 82.7 %   |
+| RTGS-dispatch.c            | 80.5 %   |
+| RTGS-AEAP_ALT.c            | 83.2 %   |
 | RTGS-AEAP_ALAP_improve.c   | 100.0 %  |
 
 ## Notes
