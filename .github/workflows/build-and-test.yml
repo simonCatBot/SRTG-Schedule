@@ -34,7 +34,14 @@ jobs:
         run: cmake --build build -- -j$(nproc)
 
       - name: Test
-        run: cd build && ctest --output-on-failure
+        run: cd build && ctest --output-on-failure | tee ctest-output.log
+
+      - name: CTest summary
+        run: |
+          cd build
+          echo "## CTest Summary" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^\s*\d+/\d+ Test" ctest-output.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          tail -5 ctest-output.log >> "$GITHUB_STEP_SUMMARY"
 
   coverage:
     name: Code coverage
@@ -60,7 +67,14 @@ jobs:
         run: cmake --build build-coverage -- -j$(nproc)
 
       - name: Run regression tests
-        run: cd build-coverage && ctest --output-on-failure
+        run: cd build-coverage && ctest --output-on-failure | tee ctest-output.log
+
+      - name: CTest summary
+        run: |
+          cd build-coverage
+          echo "## CTest Summary (coverage build)" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^\s*\d+/\d+ Test" ctest-output.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          tail -5 ctest-output.log >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run extensive coverage script
         run: |
@@ -88,7 +102,21 @@ jobs:
           lcov --directory . --capture --output-file coverage.info
           lcov --remove coverage.info '/usr/*' --output-file coverage.info
           lcov --remove coverage.info '*/tests/*' --output-file coverage.info
-          lcov --summary coverage.info
+          echo "## Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          lcov --summary coverage.info >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Per-file coverage" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo '| File | Line Coverage |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|------|---------------|' >> "$GITHUB_STEP_SUMMARY"
+          lcov --list coverage.info | grep -E '^ ' | sed -E 's/^ *//; s/\|/ | /g' | while IFS= read -r line; do
+            file=$(echo "$line" | awk -F'|' '{print $1}')
+            pct=$(echo "$line" | awk -F'|' '{print $2}')
+            echo "| $file | $pct |" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Generate HTML report
         run: |
