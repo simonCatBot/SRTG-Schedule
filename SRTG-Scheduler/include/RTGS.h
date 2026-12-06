@@ -294,6 +294,9 @@ scheduledResourceNode *position_delete(scheduledResourceNode *head, int position
 scheduledResourceNode *remove_recurring_node(scheduledResourceNode *head);
 genericBackupNode *insert_node(genericBackupNode *head, int data);
 genericBackupNode *clean_list(genericBackupNode *head);
+
+// Free remaining scheduler state at shutdown (best-effort leak cleanup)
+void RTGS_Cleanup(void);
 genericBackupNode *insert_preScheduledJob_list(genericBackupNode *head, int job_release_time,
 											   int processor_release_time, int processors_allocated, int jobNumber);
 genericBackupNode *position_insert_preScheduledJobs(genericBackupNode *head, genericBackupNode *positionInsertVariable, int position);

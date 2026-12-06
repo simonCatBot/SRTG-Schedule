@@ -823,6 +823,17 @@ genericBackupNode *clean_list(genericBackupNode *head)
 	return head;
 }
 
+// Free remaining scheduler state at shutdown (best-effort leak cleanup)
+void RTGS_Cleanup(void)
+{
+	while (GLOBAL_preScheduleList != NULL)
+	{
+		genericBackupNode *next = GLOBAL_preScheduleList->next;
+		free(GLOBAL_preScheduleList);
+		GLOBAL_preScheduleList = next;
+	}
+}
+
 //Ascending insert function
 scheduledResourceNode *ascending_insert(
 	scheduledResourceNode *head,
