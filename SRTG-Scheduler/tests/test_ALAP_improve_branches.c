@@ -28,14 +28,14 @@ static genericBackupNode *make_pre_schedule_node(int data, int processor_release
     return n;
 }
 
-static scheduledResourceNode *make_scheduled_node(int job_release_time, int processor_release_time, int processors_allocated, int jobNumber, int schedule_method)
+static scheduledResourceNode *make_scheduled_node(int data, int processor_release_time, int processors_allocated, int jobNumber, int schedule_method)
 {
     scheduledResourceNode *n = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
-    n->job_release_time = job_release_time;
+    n->job_release_time = 0;
     n->processor_release_time = processor_release_time;
     n->processors_allocated = processors_allocated;
     n->jobNumber = jobNumber;
-    n->data = processor_release_time;
+    n->data = data;
     n->schedule_method = schedule_method;
     n->next = NULL;
     n->job_next = NULL;
