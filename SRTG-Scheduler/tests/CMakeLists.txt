@@ -16,6 +16,30 @@ target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
 target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
 add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
 
+# direct coverage test for Kernel_book_keeper deadline rejection
+add_executable(test_BookKeeper_rejection test_BookKeeper_rejection.c)
+target_include_directories(test_BookKeeper_rejection PRIVATE ../include)
+target_link_libraries(test_BookKeeper_rejection srtg_core)
+add_test(NAME bookkeeper_rejection COMMAND test_BookKeeper_rejection)
+
+# direct coverage test for AEAP_advanced condition branches
+add_executable(test_AEAP_advanced_conditions test_AEAP_advanced_conditions.c)
+target_include_directories(test_AEAP_advanced_conditions PRIVATE ../include)
+target_link_libraries(test_AEAP_advanced_conditions srtg_core)
+add_test(NAME aeap_advanced_conditions COMMAND test_AEAP_advanced_conditions)
+
+# direct coverage test for Dispatch_queued_kernels zero-processor guard
+add_executable(test_dispatch_zero test_dispatch_zero.c)
+target_include_directories(test_dispatch_zero PRIVATE ../include)
+target_link_libraries(test_dispatch_zero srtg_core)
+add_test(NAME dispatch_zero_guard COMMAND test_dispatch_zero)
+
+# direct coverage test for helper function list branches
+add_executable(test_helper_functions_branches test_helper_functions_branches.c)
+target_include_directories(test_helper_functions_branches PRIVATE ../include)
+target_link_libraries(test_helper_functions_branches srtg_core)
+add_test(NAME helper_functions_branches COMMAND test_helper_functions_branches)
+
 # direct coverage test for job_queue_handler additional schedule methods
 add_executable(test_job_queue_handler_methods test_job_queue_handler_methods.c)
 target_include_directories(test_job_queue_handler_methods PRIVATE ../include)
