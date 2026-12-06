@@ -674,6 +674,11 @@ genericBackupNode *ascending_insert_preScheduledJobs(
 	int count = 1;
 	genericBackupNode *temp = head;
 	genericBackupNode *temp1 = (genericBackupNode *)malloc(sizeof(scheduledResourceNode));
+	if (temp1 == NULL)
+	{
+		printf("ERROR: ascending_insert_preScheduledJobs - memory allocation failed\n");
+		return head;
+	}
 	//Values into the variable
 	temp1->data = job_release_time;
 	temp1->jobNumber = jobNumber;
@@ -772,6 +777,11 @@ genericBackupNode *position_delete_preScheduledJob(genericBackupNode *head, int 
 genericBackupNode *insert_node(genericBackupNode *head, int x)
 {
 	genericBackupNode *temp = (genericBackupNode *)malloc(sizeof(genericBackupNode));
+	if (temp == NULL)
+	{
+		printf("ERROR: insert_node - memory allocation failed\n");
+		return head;
+	}
 
 	temp->data = x;
 	temp->processor_release_time = 0;
@@ -825,6 +835,11 @@ scheduledResourceNode *ascending_insert(
 	int count = 1, flag = 0;
 	scheduledResourceNode *temp = head;
 	scheduledResourceNode *temp1 = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
+	if (temp1 == NULL)
+	{
+		printf("ERROR: ascending_insert - memory allocation failed\n");
+		return head;
+	}
 	//Values into the variable
 	temp1->job_release_time = 0;
 	temp1->data = ascendingVariable;
@@ -885,6 +900,13 @@ scheduledResourceNode *remove_recurring_node(scheduledResourceNode *head)
 		{
 			scheduledResourceNode *t1 = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
 			scheduledResourceNode *t2 = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
+			if (t1 == NULL || t2 == NULL)
+			{
+				printf("ERROR: remove_recurring_node - memory allocation failed\n");
+				if (t1 != NULL) free(t1);
+				if (t2 != NULL) free(t2);
+				return head;
+			}
 
 			t1->data = temp->data;
 			t1->job_release_time = temp->job_release_time;
@@ -990,9 +1012,11 @@ scheduledResourceNode *position_insert(scheduledResourceNode *head, scheduledRes
 		temp = temp->next;
 		++count;
 	}
-	if (count == p + 1)
+	// Append at the end if p is one past the current length
+	if (count == (p - 1))
 	{
-		head = insert(head, positionInsertVariable);
+		temp->next = temp1;
+		temp1->next = NULL;
 		return head;
 	}
 
