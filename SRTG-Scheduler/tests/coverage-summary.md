@@ -2,13 +2,13 @@
 
 Generated locally with `lcov` after running the full `testScripts/runCodeCoverage.sh`
 extensive test suite plus the `testScripts/runMethodCoverage.sh` method supplement
-and the new CTest unit tests on a coverage-enabled build.
+and the CTest unit tests on a coverage-enabled build.
 
 ## Overall
 
 | Metric   | Coverage |
 |----------|----------|
-| Lines    | 94.4 %   |
+| Lines    | 93.6 %   |
 | Functions| 100 %    |
 
 ## Per-file line coverage
@@ -20,7 +20,7 @@ and the new CTest unit tests on a coverage-enabled build.
 | RTGS-ALAP.c                | 100.0 %  |
 | RTGS-entry.c               | 100.0 %  |
 | RTGS-file_handler.c        | 100.0 %  |
-| RTGS-ALAP_ALT.c            | 98.3 %   |
+| RTGS-ALAP_ALT.c            | 99.5 %   |
 | RTGS-functions.c           | 98.2 %   |
 | RTGS-mode_3.c              | 97.5 %   |
 | RTGS-mode_4.c              | 97.2 %   |
@@ -42,5 +42,4 @@ and the new CTest unit tests on a coverage-enabled build.
   artifact after every run.
 - Remaining uncovered lines are mostly defensive error branches in
   `RTGS-AEAP_ALT.c`, `RTGS-dispatch.c`, and `RTGS-helper_functions.c` that
-  require either read-only filesystems or very specific scheduler state to
-  trigger.
+  require either specific scheduler state or filesystem failures to trigger.
