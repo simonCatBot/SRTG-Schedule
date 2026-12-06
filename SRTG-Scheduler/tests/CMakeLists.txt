@@ -6,10 +6,33 @@ set(SCHEDULER_EXE "$<TARGET_FILE:SRTG-Scheduler>")
 set(TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 set(TEST_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../testData")
 
+# Copy unit-test fixture data into the build output directory so tests can use
+# relative paths regardless of the build tree location.
+file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_BINARY_DIR}/bin/tests")
+
+# direct coverage test for scheduler helper edge cases
+add_executable(test_scheduler_helpers_edge_cases test_scheduler_helpers_edge_cases.c)
+target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
+target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
+add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
+
+# direct coverage test for AEAP_advanced entry guard
+add_executable(test_AEAP_advanced_edge_cases test_AEAP_advanced_edge_cases.c)
+target_include_directories(test_AEAP_advanced_edge_cases PRIVATE ../include)
+target_link_libraries(test_AEAP_advanced_edge_cases srtg_core)
+add_test(NAME aeap_advanced_entry_guard COMMAND test_AEAP_advanced_edge_cases)
+
 # direct coverage test for the currently-unwired AEAP_ALAP_improve stub
-add_executable(test_AEAP_ALAP_improve test_AEAP_ALAP_improve.c ../source/RTGS-AEAP_ALAP_improve.c)
+add_executable(test_AEAP_ALAP_improve test_AEAP_ALAP_improve.c)
 target_include_directories(test_AEAP_ALAP_improve PRIVATE ../include)
+target_link_libraries(test_AEAP_ALAP_improve srtg_core)
 add_test(NAME aeap_alap_improve_stub COMMAND test_AEAP_ALAP_improve)
+
+# direct coverage test for RTGS_PrintScheduleSummary edge-case branches
+add_executable(test_PrintScheduleSummary_edge_cases test_PrintScheduleSummary_edge_cases.c)
+target_include_directories(test_PrintScheduleSummary_edge_cases PRIVATE ../include)
+target_link_libraries(test_PrintScheduleSummary_edge_cases srtg_core)
+add_test(NAME print_schedule_summary_edge_cases COMMAND test_PrintScheduleSummary_edge_cases)
 
 add_test(
     NAME mode_regression_set1
