@@ -16,6 +16,30 @@ target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
 target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
 add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
 
+# direct coverage test for ALAP_advanced rejection message
+add_executable(test_ALAP_ALT_rejection test_ALAP_ALT_rejection.c)
+target_include_directories(test_ALAP_ALT_rejection PRIVATE ../include)
+target_link_libraries(test_ALAP_ALT_rejection srtg_core)
+add_test(NAME alap_alt_rejection COMMAND test_ALAP_ALT_rejection)
+
+# direct coverage test for ALAP rejection after distribution loop
+add_executable(test_ALAP_loop_rejection test_ALAP_loop_rejection.c)
+target_include_directories(test_ALAP_loop_rejection PRIVATE ../include)
+target_link_libraries(test_ALAP_loop_rejection srtg_core)
+add_test(NAME alap_loop_rejection COMMAND test_ALAP_loop_rejection)
+
+# direct coverage test for ALAP rejection branch
+add_executable(test_ALAP_rejection_branches test_ALAP_rejection_branches.c)
+target_include_directories(test_ALAP_rejection_branches PRIVATE ../include)
+target_link_libraries(test_ALAP_rejection_branches srtg_core)
+add_test(NAME alap_rejection_branches COMMAND test_ALAP_rejection_branches)
+
+# direct coverage test for ALAP_improve bad entry and deadline-miss branches
+add_executable(test_ALAP_improve_branches test_ALAP_improve_branches.c)
+target_include_directories(test_ALAP_improve_branches PRIVATE ../include)
+target_link_libraries(test_ALAP_improve_branches srtg_core)
+add_test(NAME alap_improve_branches COMMAND test_ALAP_improve_branches)
+
 # direct coverage test for Kernel_book_keeper deadline rejection
 add_executable(test_BookKeeper_rejection test_BookKeeper_rejection.c)
 target_include_directories(test_BookKeeper_rejection PRIVATE ../include)

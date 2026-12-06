@@ -46,7 +46,7 @@ static int test_position_insert_preScheduledJobs(void)
     // Insert at position 3 (append via insert_preScheduledJobs)
     head = position_insert_preScheduledJobs(head, make_gb_node(3), 3);
     if (count_generic_nodes(head) != 3) {
-        printf("FAIL: position_insert_preScheduledJobs append\n");
+        printf("FAIL: position_insert_preScheduledJobs append count\n");
         return 1;
     }
 
