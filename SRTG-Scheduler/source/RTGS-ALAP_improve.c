@@ -40,15 +40,24 @@ int ALAP_improve
 				printf("ALAP-I -- GLOBAL_preScheduleList->data: %d && jobScheduledQueueList: %d\n", localPreScheduleList->data, localJobScheduledQueueList->data);
 			}
 			int completionTime = present_time + jobAttributesList[jobImproveID].execution_time;
-			// job attribute updates
-			jobAttributesList[jobImproveID].rescheduled_execution = present_time;
-			jobAttributesList[jobImproveID].completion_time = completionTime;
-			// change job release and completion time
-			localPreScheduleList->data = localJobScheduledQueueList->data = present_time;
-			localJobScheduledQueueList->job_release_time = present_time;
-			localPreScheduleList->processor_release_time = localJobScheduledQueueList->processor_release_time = completionTime;
-			// dispatch job for execution
-			processors_available = Dispatch_queued_kernels(present_time, processors_available, jobScheduledQueueList, processorsAllocatedList);
+			if (completionTime > jobAttributesList[jobImproveID].deadline)
+			{
+				if (GLOBAL_RTGS_DEBUG_MSG > 2) {
+					printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
+				}
+			}
+			else
+			{
+				// job attribute updates
+				jobAttributesList[jobImproveID].rescheduled_execution = present_time;
+				jobAttributesList[jobImproveID].completion_time = completionTime;
+				// change job release and completion time
+				localPreScheduleList->data = localJobScheduledQueueList->data = present_time;
+				localJobScheduledQueueList->job_release_time = present_time;
+				localPreScheduleList->processor_release_time = localJobScheduledQueueList->processor_release_time = completionTime;
+				// dispatch job for execution
+				processors_available = Dispatch_queued_kernels(present_time, processors_available, jobScheduledQueueList, processorsAllocatedList);
+			}
 		}
 	}
 	else
@@ -70,18 +79,27 @@ int ALAP_improve
 				if (jobImproveID == local_pre->jobNumber &&
 					local_pre->data == t1->data)
 				{
-					if (GLOBAL_RTGS_DEBUG_MSG > 2) {
-						printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
-						printf("ALAP-I -- GLOBAL_preScheduleList->data: %d && jobScheduledQueueList: %d\n", localPreScheduleList->data, t1->data);
-					}
 					int completionTime = present_time + jobAttributesList[jobImproveID].execution_time;
-					// job attribute updates
-					jobAttributesList[jobImproveID].rescheduled_execution = present_time;
-					jobAttributesList[jobImproveID].completion_time = completionTime;
-					// change job release and completion time
-					local_pre->data = t1->data = present_time;
-					t1->job_release_time = present_time;
-					local_pre->processor_release_time = t1->processor_release_time = completionTime;
+					if (completionTime > jobAttributesList[jobImproveID].deadline)
+					{
+						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
+							printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
+						}
+					}
+					else
+					{
+						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
+							printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
+							printf("ALAP-I -- GLOBAL_preScheduleList->data: %d && jobScheduledQueueList: %d\n", localPreScheduleList->data, t1->data);
+						}
+						// job attribute updates
+						jobAttributesList[jobImproveID].rescheduled_execution = present_time;
+						jobAttributesList[jobImproveID].completion_time = completionTime;
+						// change job release and completion time
+						local_pre->data = t1->data = present_time;
+						t1->job_release_time = present_time;
+						local_pre->processor_release_time = t1->processor_release_time = completionTime;
+					}
 				}
 				t1 = t2;
 			}
