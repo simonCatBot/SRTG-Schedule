@@ -1,0 +1,37 @@
+name: Build and Test
+
+on:
+  push:
+    branches:
+      - version-2.0
+      - phase-0-baseline
+  pull_request:
+    branches:
+      - version-2.0
+
+jobs:
+  build-and-test:
+    name: Build and run CTest regression
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: SRTG-Scheduler
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential python3
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build -- -j$(nproc)
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
