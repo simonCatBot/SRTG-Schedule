@@ -1,5 +1,5 @@
 # minimum version of CMake expected
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 
 # project definition
 project(SRTG-Scheduler)
@@ -46,6 +46,7 @@ set(SOURCES
     source/RTGS-entry.c
     source/RTGS-file_handler.c
     source/RTGS-functions.c
+    source/RTGS-globals.c
     source/RTGS-helper_functions.c
     source/RTGS-mode_1.c
     source/RTGS-mode_2.c 
@@ -64,6 +65,10 @@ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 else()
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -msse4.2 -std=c++11")
 endif()
+
+# enable testing
+enable_testing()
+add_subdirectory(tests)
 
 install(TARGETS SRTG-Scheduler DESTINATION bin)
 install(DIRECTORY SRTG-JobCreator DESTINATION .)

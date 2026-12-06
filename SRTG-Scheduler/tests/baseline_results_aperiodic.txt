@@ -1,0 +1,6 @@
+mode=1, total=100, GPU=39, CPU=61, final_gcu=16
+mode=2, total=100, GPU=41, CPU=59, final_gcu=16
+mode=3, total=100, GPU=45, CPU=55, final_gcu=None
+mode=4, total=100, GPU=53, CPU=47, final_gcu=16
+mode=5, total=100, GPU=52, CPU=48, final_gcu=16
+mode=99, total=100, GPU=52, CPU=48, final_gcu=16
