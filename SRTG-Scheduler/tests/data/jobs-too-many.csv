@@ -1,0 +1,2 @@
+Job ID,GCUs Required,Execution Time,DeadLine,Lastest Time Schedulable,GCUs Req High,GCUs Req Medium,GCUs Req Low,ET High,ET Medium,ET Low,Deadline Flexibility
+1201,1,1,2,1,1,0,0,1,0,0,0

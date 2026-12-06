@@ -295,6 +295,12 @@ scheduledResourceNode *remove_recurring_node(scheduledResourceNode *head);
 genericBackupNode *insert_node(genericBackupNode *head, int data);
 genericBackupNode *clean_list(genericBackupNode *head);
 
+// Phase 1 helpers exposed for unit testing
+int preScheduleList_count(genericBackupNode *head);
+void preScheduleList_backup(genericBackupNode *head, int *backup, int max);
+void preScheduleList_restore(genericBackupNode *head, const int *backup, int max);
+int alap_advanced_reject_job(int jobNumber, jobAttributes *jobAttributesList, int processors_available);
+
 // Free remaining scheduler state at shutdown (best-effort leak cleanup)
 void RTGS_Cleanup(void);
 genericBackupNode *insert_preScheduledJob_list(genericBackupNode *head, int job_release_time,

@@ -16,6 +16,24 @@ target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
 target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
 add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
 
+# direct coverage test for job_queue_handler additional schedule methods
+add_executable(test_job_queue_handler_methods test_job_queue_handler_methods.c)
+target_include_directories(test_job_queue_handler_methods PRIVATE ../include)
+target_link_libraries(test_job_queue_handler_methods srtg_core)
+add_test(NAME job_queue_handler_methods COMMAND test_job_queue_handler_methods)
+
+# direct coverage test for ALAP rejection path
+add_executable(test_ALAP_rejection test_ALAP_rejection.c)
+target_include_directories(test_ALAP_rejection PRIVATE ../include)
+target_link_libraries(test_ALAP_rejection srtg_core)
+add_test(NAME alap_rejection COMMAND test_ALAP_rejection)
+
+# direct coverage test for ALAP_advanced rollback helpers
+add_executable(test_ALAP_ALT_helpers test_ALAP_ALT_helpers.c)
+target_include_directories(test_ALAP_ALT_helpers PRIVATE ../include)
+target_link_libraries(test_ALAP_ALT_helpers srtg_core)
+add_test(NAME alap_alt_helpers COMMAND test_ALAP_ALT_helpers)
+
 # direct coverage test for AEAP_advanced entry guard
 add_executable(test_AEAP_advanced_edge_cases test_AEAP_advanced_edge_cases.c)
 target_include_directories(test_AEAP_advanced_edge_cases PRIVATE ../include)

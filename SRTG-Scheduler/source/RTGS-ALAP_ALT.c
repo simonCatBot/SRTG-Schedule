@@ -6,7 +6,7 @@
 #include"RTGS.h"
 
 /* Phase 1 helpers for rollback of preScheduleList mutations (#13) */
-static int preScheduleList_count(genericBackupNode *head)
+int preScheduleList_count(genericBackupNode *head)
 {
 	int count = 0;
 	while (head != NULL) {
@@ -16,7 +16,7 @@ static int preScheduleList_count(genericBackupNode *head)
 	return count;
 }
 
-static void preScheduleList_backup(genericBackupNode *head, int *backup, int max)
+void preScheduleList_backup(genericBackupNode *head, int *backup, int max)
 {
 	int i = 0;
 	while (head != NULL && i < max) {
@@ -25,7 +25,7 @@ static void preScheduleList_backup(genericBackupNode *head, int *backup, int max
 	}
 }
 
-static void preScheduleList_restore(genericBackupNode *head, const int *backup, int max)
+void preScheduleList_restore(genericBackupNode *head, const int *backup, int max)
 {
 	int i = 0;
 	while (head != NULL && i < max) {
@@ -34,7 +34,7 @@ static void preScheduleList_restore(genericBackupNode *head, const int *backup, 
 	}
 }
 
-static int alap_advanced_reject_job(
+int alap_advanced_reject_job(
 	int jobNumber,
 	jobAttributes *jobAttributesList,
 	int processors_available)
