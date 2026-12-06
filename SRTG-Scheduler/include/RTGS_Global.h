@@ -9,6 +9,6 @@
 #include <stdio.h>
 
 // version
-#define RTGS_VERSION "1.2.0"
+#define RTGS_VERSION "1.3.0"
 
 #endif /* RTGS_GLOBAL_H */
