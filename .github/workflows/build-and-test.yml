@@ -72,6 +72,16 @@ jobs:
           }
           echo "Coverage script completed successfully"
 
+      - name: Run method coverage supplement
+        run: |
+          cd build-coverage
+          bash ../testScripts/runMethodCoverage.sh > method-coverage.log 2>&1 || {
+            echo "Method coverage script failed; tail of output:";
+            tail -50 method-coverage.log;
+            exit 1;
+          }
+          echo "Method coverage script completed successfully"
+
       - name: Collect coverage
         run: |
           cd build-coverage

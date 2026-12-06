@@ -6,6 +6,11 @@ set(SCHEDULER_EXE "$<TARGET_FILE:SRTG-Scheduler>")
 set(TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 set(TEST_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../testData")
 
+# direct coverage test for the currently-unwired AEAP_ALAP_improve stub
+add_executable(test_AEAP_ALAP_improve test_AEAP_ALAP_improve.c ../source/RTGS-AEAP_ALAP_improve.c)
+target_include_directories(test_AEAP_ALAP_improve PRIVATE ../include)
+add_test(NAME aeap_alap_improve_stub COMMAND test_AEAP_ALAP_improve)
+
 add_test(
     NAME mode_regression_set1
     COMMAND Python3::Interpreter
