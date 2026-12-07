@@ -7,7 +7,9 @@
 
 SRTG-Scheduler is a dynamic scheduler for aperiodic soft-real-time jobs on GPU based architectures, with a simple, easy-to-use command-line interface (CLI). The project is provided under the [MIT license](https://opensource.org/licenses/MIT). It is currently supported on Windows, Linux, and macOS platforms.
 
-The SRTG-Scheduler itself resides on the CPU. When a GPU compatible job is released, it is sent to the SRTG-scheduler, which checks if this job can be executed on the GPU before its deadline. If yes, the job is offloaded to the GPU and any data that it needs is transferred to GPU memory. Otherwise, the job is rejected and sent back to the CPU scheduler immediately.
+The SRTG-Scheduler itself resides on the CPU. When a GPU compatible job is released, it is sent to the SRTG-scheduler, which checks if this job can be executed on the GPU before its deadline. If yes, the scheduler *plans* the offload. In the intended deployment the job is then executed on the GPU; in this repository the scheduler runs as a simulator and the actual GPU launch bridge is a separate runtime component.
+
+The scheduler is **non-preemptive** and jobs are treated as **rigid** (fixed GCU count and fixed duration). It attempts to keep every accepted GPU job within its deadline, but it does not provide a formal schedulability guarantee; it is a heuristic soft-real-time scheduler.
 
 <p align="center"><img width="100%" src="../documents/images/RTG_Scheduler_block_diagram.png" /></p>
 
@@ -129,7 +131,7 @@ Like Mode 3, but attempts to fill gaps left by compute-intensive ALAP reservatio
 
 ### Mode 5 - Event Aware Schedule with Bias and Improved Bias Prediction
 
-Like Mode 4, but also tries to move compute-intensive ALAP reservations earlier when possible, closing gaps and creating more scheduling opportunities for future jobs. In addition, the `AEAP_ALAP_improve` gap-filler is used to back-fill jobs into the gap before the first ALAP reservation, and the enhanced method can retry a job with medium/low GCU-time configurations.
+Like Mode 4, but also invokes the `AEAP_ALAP_improve` gap-filler when the base book-keeper rejects a non-compute-intensive job to the CPU. The improver tries to back-fill the rejected job into the gap before the first ALAP reservation. Mode 5 also uses the enhanced method (Methods 1 and 2) to retry rejected jobs with medium/low GCU-time configurations.
 
 <p align="center"><img width="60%" src="../documents/images/algo/mode_5.png" /></p>
 
@@ -224,6 +226,13 @@ SRTG-Scheduler.exe [options] --j <jobs_file.csv>
 
         "Tr, Jr"
 ```
+
+## Current Limitations
+
+* **Simulation only.** The scheduler decides *when* and *how many* GCUs each job receives. It does not contain the runtime code that translates those decisions into actual AMD CU masks or NVIDIA persistent thread-block launches on a live GPU.
+* **Release batch size.** At most two jobs can be released at the same time tick; larger batches are not supported.
+* **No formal schedulability guarantee.** Admission decisions are heuristic; accepted GPU jobs are verified against their deadlines, but the scheduler does not prove that all deadlines are met before dispatch.
+* **Mode-specific helpers.** Modes 3 and 4 still use their own ALAP/AEAP helper implementations alongside the shared `RTGS_book_keeper` core.
 
 ## SRTG-JobCreator
 
