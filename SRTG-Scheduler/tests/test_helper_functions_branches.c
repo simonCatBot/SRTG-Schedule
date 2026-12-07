@@ -27,7 +27,6 @@ static genericBackupNode *make_gb_node(int data)
 static int test_position_insert_preScheduledJobs(void)
 {
     genericBackupNode *head = NULL;
-    genericBackupNode *n;
 
     // NULL head
     head = position_insert_preScheduledJobs(head, make_gb_node(1), 1);

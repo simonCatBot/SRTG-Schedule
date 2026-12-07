@@ -399,6 +399,11 @@ void runningJobList_free(runningJobNode *head);
 //! \brief Free an entire dispatch queue.
 void dispatchQueue_free(dispatchQueueNode *head);
 
+//! \brief Common book-keeper helper: schedule a job immediately on the GPU if its deadline allows.
+int book_keeper_immediate_accept(jobAttributes *jobAttributesList, int jobNumber, int processors_available, int present_time, scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList, const char *label);
+//! \brief Common book-keeper helper: reject a job to the CPU and print a debug label.
+void book_keeper_reject_cpu(jobAttributes *jobAttributesList, int jobNumber, const char *label, const char *reason);
+
 genericBackupNode *insert_preScheduledJob_list(genericBackupNode *head, int job_release_time,
 											   int processor_release_time, int processors_allocated, int jobNumber);
 genericBackupNode *position_insert_preScheduledJobs(genericBackupNode *head, genericBackupNode *positionInsertVariable, int position);
