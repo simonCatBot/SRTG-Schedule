@@ -118,6 +118,26 @@ int timeline_earliest_fit(SchedulerContext *ctx, int earliest, int deadline, int
 	return -1;
 }
 
+int ReservationToken_assign(SchedulerContext *ctx, int job_number, int earliest, int deadline, int duration, int processors)
+{
+	int start = timeline_earliest_fit(ctx, earliest, deadline, duration, processors);
+	if (start >= 0) {
+		timeline_add_reservation(ctx, start, duration, processors, job_number);
+	}
+	return start;
+}
+
+void ReservationToken_revoke(SchedulerContext *ctx, int job_number, int start_time, int duration, int processors)
+{
+	timeline_remove_reservation(ctx, start_time, duration, processors, job_number);
+}
+
+int ReservationToken_exists(SchedulerContext *ctx, int job_number, int time)
+{
+	(void)job_number;
+	return timeline_free_at(ctx, time) < ctx->max_processors;
+}
+
 runningJobNode *runningJobList_insert(runningJobNode *head, runningJobNode *node)
 {
 	if (node == NULL) return head;

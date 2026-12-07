@@ -114,6 +114,24 @@ int main(void)
 
 	SchedulerContext_destroy(ctx);
 
+	// ReservationToken assignment / revocation
+	ctx = SchedulerContext_create(8, 50, 0);
+	int token = ReservationToken_assign(ctx, 7, 0, 20, 5, 4);
+	if (token != 0) {
+		printf("FAIL: ReservationToken_assign expected 0, got %d\n", token);
+		return 1;
+	}
+	if (timeline_free_at(ctx, 0) != 4) {
+		printf("FAIL: free GCUs after token assignment wrong\n");
+		return 1;
+	}
+	ReservationToken_revoke(ctx, 7, token, 5, 4);
+	if (timeline_free_at(ctx, 0) != 8) {
+		printf("FAIL: free GCUs after token revoke wrong\n");
+		return 1;
+	}
+	SchedulerContext_destroy(ctx);
+
 	printf("PASS: SchedulerContext and timeline tests\n");
 	return 0;
 }

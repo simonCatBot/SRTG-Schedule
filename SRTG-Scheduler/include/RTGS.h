@@ -363,6 +363,29 @@ int timeline_free_at(SchedulerContext *ctx, int time);
 //! \brief Return the earliest time >= earliest where a reservation fits before deadline.
 int timeline_earliest_fit(SchedulerContext *ctx, int earliest, int deadline, int duration, int processors);
 
+/*******************************************************
+ * Phase 2 virtual-token / reservation structure (foundation for Mode 4)
+ *******************************************************/
+
+/*! \brief A reservation token representing a future GCU allocation. */
+typedef struct ReservationToken
+{
+	int job_number;
+	int start_time;
+	int duration;
+	int processors;
+	struct ReservationToken *next;
+} ReservationToken;
+
+/*! \brief Assign a token to a job using the timeline. Returns start time or -1. */
+int ReservationToken_assign(SchedulerContext *ctx, int job_number, int earliest, int deadline, int duration, int processors);
+
+/*! \brief Revoke a previously assigned token from the timeline. */
+void ReservationToken_revoke(SchedulerContext *ctx, int job_number, int start_time, int duration, int processors);
+
+/*! \brief Query whether a token exists for the given job at the given time. */
+int ReservationToken_exists(SchedulerContext *ctx, int job_number, int time);
+
 //! \brief Insert a node into the running-job list (sorted by completion time).
 runningJobNode *runningJobList_insert(runningJobNode *head, runningJobNode *node);
 //! \brief Remove and free the head of the running-job list if its completion time <= present_time.
