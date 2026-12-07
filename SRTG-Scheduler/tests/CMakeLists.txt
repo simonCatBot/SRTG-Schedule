@@ -16,6 +16,12 @@ target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
 target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
 add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
 
+# Phase 2 regression test: AEAP must not mutate the original list on failure
+add_executable(test_AEAP_no_mutation test_AEAP_no_mutation.c)
+target_include_directories(test_AEAP_no_mutation PRIVATE ../include)
+target_link_libraries(test_AEAP_no_mutation srtg_core)
+add_test(NAME aeap_no_mutation COMMAND test_AEAP_no_mutation)
+
 # Phase 2 unit tests for new data structures
 add_executable(test_context test_context.c)
 target_include_directories(test_context PRIVATE ../include)
