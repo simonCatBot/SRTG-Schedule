@@ -26,11 +26,13 @@ int AEAP_ALAP_improve
 
 	if (GLOBAL_preScheduleList == NULL)
 	{
-		jobAttributesList[jobNumber].schedule_hardware = 2;
-		jobAttributesList[jobNumber].rescheduled_execution = -1;
-		jobAttributesList[jobNumber].completion_time = -1;
-		jobAttributesList[jobNumber].scheduled_execution = -1;
-		GLOBAL_CPU_JOBS++;
+		if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
+			jobAttributesList[jobNumber].schedule_hardware = 2;
+			jobAttributesList[jobNumber].rescheduled_execution = -1;
+			jobAttributesList[jobNumber].completion_time = -1;
+			jobAttributesList[jobNumber].scheduled_execution = -1;
+			GLOBAL_CPU_JOBS++;
+		}
 		if (GLOBAL_RTGS_DEBUG_MSG > 1) {
 			printf("AEAP_ALAP_improve: No ALAP reservations to back-fill, Job-%d REJECTED\n", jobNumber);
 			printf("AEAP_ALAP_improve: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
@@ -52,10 +54,14 @@ int AEAP_ALAP_improve
 		int processorsInUse = req;
 		int schedule_method = RTGS_SCHEDULE_METHOD_AEAP;
 
+		int wasCpu = (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU);
 		jobAttributesList[jobNumber].schedule_hardware = 1;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].scheduled_execution = gap_start;
 		jobAttributesList[jobNumber].completion_time = processor_release_time;
+		if (wasCpu) {
+			GLOBAL_CPU_JOBS--;
+		}
 		GLOBAL_GPU_JOBS++;
 		if (GLOBAL_RTGS_DEBUG_MSG > 1) {
 			printf("AEAP_ALAP_improve: The Job:%d scheduled at time:%d, completes at:%d\n",
@@ -71,11 +77,13 @@ int AEAP_ALAP_improve
 	}
 
 	// No safe preScheduleList gap fits; reject to CPU.
-	jobAttributesList[jobNumber].schedule_hardware = 2;
-	jobAttributesList[jobNumber].rescheduled_execution = -1;
-	jobAttributesList[jobNumber].completion_time = -1;
-	jobAttributesList[jobNumber].scheduled_execution = -1;
-	GLOBAL_CPU_JOBS++;
+	if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
+		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].rescheduled_execution = -1;
+		jobAttributesList[jobNumber].completion_time = -1;
+		jobAttributesList[jobNumber].scheduled_execution = -1;
+		GLOBAL_CPU_JOBS++;
+	}
 	if (GLOBAL_RTGS_DEBUG_MSG > 1) {
 		printf("AEAP_ALAP_improve: Job-%d will not fit in any ALAP gap, Job REJECTED\n", jobNumber);
 		printf("AEAP_ALAP_improve: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);

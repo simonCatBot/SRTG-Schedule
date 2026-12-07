@@ -5,6 +5,17 @@
 #include "RTGS.h"
 
 /***********************************************************************************************************
+MODE 5 Helper FUNCTIONS
+**********************************************************************************************************/
+static void mode_5_decrement_cpu_job_count(jobAttributes *jobAttributesList, int jobNumber)
+{
+	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU)
+	{
+		GLOBAL_CPU_JOBS--;
+	}
+}
+
+/***********************************************************************************************************
 MODE 5 Enhanced Method FUNCTIONS
 **********************************************************************************************************/
 static int mode_5_enhanced_method(
@@ -23,7 +34,7 @@ static int mode_5_enhanced_method(
 	if (GLOBAL_RTGS_METHOD >= RTGS_METHOD_ENHANCED && jobAttributesList[jobNumber].processor_req_m > 0)
 	{
 		// schedule with medium processor option
-		GLOBAL_CPU_JOBS--;
+		mode_5_decrement_cpu_job_count(jobAttributesList, jobNumber);
 		jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 		jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 		jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -37,7 +48,7 @@ static int mode_5_enhanced_method(
 		else if (jobAttributesList[jobNumber].processor_req_l > 0)
 		{
 			// schedule with low processor option
-			GLOBAL_CPU_JOBS--;
+			mode_5_decrement_cpu_job_count(jobAttributesList, jobNumber);
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -59,7 +70,7 @@ static int mode_5_enhanced_method(
 			int deadlineExtended = ceil((float)((jobAttributesList[jobNumber].deadline - presentTime) * deadlineFlexibility));
 			jobAttributesList[jobNumber].deadline = jobAttributesList[jobNumber].deadline + deadlineExtended;
 			// schedule with high processor option with deadline flexibilty
-			GLOBAL_CPU_JOBS--;
+			mode_5_decrement_cpu_job_count(jobAttributesList, jobNumber);
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_h;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_h;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -73,7 +84,7 @@ static int mode_5_enhanced_method(
 			else if (jobAttributesList[jobNumber].processor_req_m > 0)
 			{
 				// schedule with medium processor option with deadline flexibilty
-				GLOBAL_CPU_JOBS--;
+				mode_5_decrement_cpu_job_count(jobAttributesList, jobNumber);
 				jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 				jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 				jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -87,7 +98,7 @@ static int mode_5_enhanced_method(
 				else if (jobAttributesList[jobNumber].processor_req_l > 0)
 				{
 					// schedule with low processor option with deadline flexibilty
-					GLOBAL_CPU_JOBS--;
+					mode_5_decrement_cpu_job_count(jobAttributesList, jobNumber);
 					jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 					jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 					jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -108,6 +119,25 @@ static int mode_5_enhanced_method(
 				printf("Jod:%d -- Schedule Method:5 Can not be used as deadline is not flexible\n", jobNumber);
 			}
 		}
+	}
+	return processorsAvailable;
+}
+
+static int mode_5_try_improver(
+	jobAttributes *jobAttributesList,
+	int jobNumber,
+	int processorsAvailable,
+	int presentTime,
+	scheduledResourceNode **processorsAllocatedList,
+	scheduledResourceNode **jobScheduledQueueList)
+{
+	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU)
+	{
+		if (GLOBAL_RTGS_DEBUG_MSG > 1) {
+			printf("Mode-5 AEAP/ALAP improve: trying to back-fill Job-%d\n", jobNumber);
+		}
+		processorsAvailable = AEAP_ALAP_improve(jobAttributesList, jobNumber, presentTime, processorsAvailable,
+												processorsAllocatedList, jobScheduledQueueList);
 	}
 	return processorsAvailable;
 }
@@ -194,6 +224,8 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 					float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
 					jobAttributesList[jobNumber].schedule_overhead = jobAttributesList[jobNumber].schedule_overhead + SchedulerOverhead_e;
 				}
+				processorsAvailable = mode_5_try_improver(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+									&processorsAllocatedList, &jobScheduledQueueList);
 				if (GLOBAL_RTGS_DEBUG_MSG > 1)
 				{
 					printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", jobNumber, jobAttributesList[jobNumber].rtgs_method, jobAttributesList[jobNumber].rtgs_level);
@@ -235,6 +267,8 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
 						jobAttributesList[k1].schedule_overhead = jobAttributesList[k1].schedule_overhead + SchedulerOverhead_e;
 					}
+					processorsAvailable = mode_5_try_improver(jobAttributesList, k1, processorsAvailable, presentTime,
+									&processorsAllocatedList, &jobScheduledQueueList);
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
@@ -254,6 +288,8 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
 						jobAttributesList[k2].schedule_overhead = jobAttributesList[k2].schedule_overhead + SchedulerOverhead_e;
 					}
+					processorsAvailable = mode_5_try_improver(jobAttributesList, k2, processorsAvailable, presentTime,
+									&processorsAllocatedList, &jobScheduledQueueList);
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
@@ -279,6 +315,8 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
 						jobAttributesList[k2].schedule_overhead = jobAttributesList[k2].schedule_overhead + SchedulerOverhead_e;
 					}
+					processorsAvailable = mode_5_try_improver(jobAttributesList, k2, processorsAvailable, presentTime,
+									&processorsAllocatedList, &jobScheduledQueueList);
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
@@ -298,6 +336,8 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
 						jobAttributesList[k1].schedule_overhead = jobAttributesList[k1].schedule_overhead + SchedulerOverhead_e;
 					}
+					processorsAvailable = mode_5_try_improver(jobAttributesList, k1, processorsAvailable, presentTime,
+									&processorsAllocatedList, &jobScheduledQueueList);
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
