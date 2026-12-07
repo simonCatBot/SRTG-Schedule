@@ -125,6 +125,14 @@ int main(void)
 		printf("FAIL: free GCUs after token assignment wrong\n");
 		return 1;
 	}
+	if (!ReservationToken_exists(ctx, 7, 2)) {
+		printf("FAIL: ReservationToken_exists should report token at time 2\n");
+		return 1;
+	}
+	if (ReservationToken_exists(ctx, 7, 6)) {
+		printf("FAIL: ReservationToken_exists should not report token at time 6 (token is 0..4)\n");
+		return 1;
+	}
 	ReservationToken_revoke(ctx, 7, token, 5, 4);
 	if (timeline_free_at(ctx, 0) != 8) {
 		printf("FAIL: free GCUs after token revoke wrong\n");
