@@ -17,3 +17,16 @@ genericBackupNode *GLOBAL_preScheduleList;
 
 // debug message setup variable
 int GLOBAL_RTGS_DEBUG_MSG; // debug mode information: 0 - TurnOff, 1 - Basic Debug Info, 2 - Detailed Debug Info, 3 - extended Debug Information
+
+// Phase 2 global context pointer (used for incremental migration away from raw globals)
+static SchedulerContext *RTGS_current_context = NULL;
+
+SchedulerContext *SchedulerContext_current(void)
+{
+	return RTGS_current_context;
+}
+
+void SchedulerContext_set_current(SchedulerContext *ctx)
+{
+	RTGS_current_context = ctx;
+}

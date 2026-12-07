@@ -343,6 +343,11 @@ int alap_advanced_reject_job(int jobNumber, jobAttributes *jobAttributesList, in
 // Free remaining scheduler state at shutdown (best-effort leak cleanup)
 void RTGS_Cleanup(void);
 
+//! \brief Get the current scheduler context.
+SchedulerContext *SchedulerContext_current(void);
+//! \brief Set the current scheduler context.
+void SchedulerContext_set_current(SchedulerContext *ctx);
+
 //! \brief Create a scheduler context.
 SchedulerContext *SchedulerContext_create(int max_processors, int delay_limit, int debug_level);
 //! \brief Destroy a scheduler context and all owned lists/timeline arrays.
