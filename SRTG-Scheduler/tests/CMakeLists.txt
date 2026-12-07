@@ -16,6 +16,12 @@ target_include_directories(test_scheduler_helpers_edge_cases PRIVATE ../include)
 target_link_libraries(test_scheduler_helpers_edge_cases srtg_core)
 add_test(NAME scheduler_helpers_edge_cases COMMAND test_scheduler_helpers_edge_cases)
 
+# Phase 2 unit tests for new data structures
+add_executable(test_context test_context.c)
+target_include_directories(test_context PRIVATE ../include)
+target_link_libraries(test_context srtg_core)
+add_test(NAME context COMMAND test_context)
+
 # direct coverage test for ALAP_advanced rejection message
 add_executable(test_ALAP_ALT_rejection test_ALAP_ALT_rejection.c)
 target_include_directories(test_ALAP_ALT_rejection PRIVATE ../include)

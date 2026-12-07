@@ -188,6 +188,45 @@ struct jobBackupList
 //! \brief backup job scheduled info
 typedef struct jobBackupList genericBackupNode;
 
+/*******************************************************
+ * Phase 2 data structures (context, timeline, split nodes)
+ *******************************************************/
+
+/*! \brief Scheduler context: replaces the scattered process globals. */
+typedef struct SchedulerContext
+{
+	int max_processors;
+	int delay_limit;
+	int gpu_jobs_count;
+	int cpu_jobs_count;
+	int debug_level;
+	int rtgs_method;
+	genericBackupNode *pre_schedule_list;
+	int timeline_size;
+	int *timeline_used;
+} SchedulerContext;
+
+/*! \brief Jobs currently running on the GPU, keyed by completion time. */
+typedef struct runningJobNode
+{
+	int job_number;
+	int completion_time;
+	int processors_allocated;
+	int schedule_method;
+	struct runningJobNode *next;
+} runningJobNode;
+
+/*! \brief Jobs queued for future dispatch, keyed by scheduled release time. */
+typedef struct dispatchQueueNode
+{
+	int job_number;
+	int scheduled_release_time;
+	int processor_release_time;
+	int processors_allocated;
+	int schedule_method;
+	struct dispatchQueueNode *next;
+} dispatchQueueNode;
+
 // global variables (declarations only; definitions are in RTGS-globals.c)
 extern int GLOBAL_RTGS_METHOD;
 extern int GLOBAL_GPU_JOBS;
@@ -303,6 +342,35 @@ int alap_advanced_reject_job(int jobNumber, jobAttributes *jobAttributesList, in
 
 // Free remaining scheduler state at shutdown (best-effort leak cleanup)
 void RTGS_Cleanup(void);
+
+//! \brief Create a scheduler context.
+SchedulerContext *SchedulerContext_create(int max_processors, int delay_limit, int debug_level);
+//! \brief Destroy a scheduler context and all owned lists/timeline arrays.
+void SchedulerContext_destroy(SchedulerContext *ctx);
+//! \brief Reset per-schedule GPU/CPU counts and timeline reservations.
+void SchedulerContext_reset(SchedulerContext *ctx);
+//! \brief Add a reservation to the timeline.
+void timeline_add_reservation(SchedulerContext *ctx, int start, int duration, int processors, int job_number);
+//! \brief Remove a reservation from the timeline.
+void timeline_remove_reservation(SchedulerContext *ctx, int start, int duration, int processors, int job_number);
+//! \brief Return free GCUs at a given time tick.
+int timeline_free_at(SchedulerContext *ctx, int time);
+//! \brief Return the earliest time >= earliest where a reservation fits before deadline.
+int timeline_earliest_fit(SchedulerContext *ctx, int earliest, int deadline, int duration, int processors);
+
+//! \brief Insert a node into the running-job list (sorted by completion time).
+runningJobNode *runningJobList_insert(runningJobNode *head, runningJobNode *node);
+//! \brief Remove and free the head of the running-job list if its completion time <= present_time.
+runningJobNode *runningJobList_retrieve(runningJobNode *head, int present_time);
+//! \brief Insert a node into the dispatch queue (sorted by scheduled release time).
+dispatchQueueNode *dispatchQueue_insert(dispatchQueueNode *head, dispatchQueueNode *node);
+//! \brief Remove and return the head of the dispatch queue if its release time <= present_time.
+dispatchQueueNode *dispatchQueue_dispatch(dispatchQueueNode *head, int present_time);
+//! \brief Free an entire running-job list.
+void runningJobList_free(runningJobNode *head);
+//! \brief Free an entire dispatch queue.
+void dispatchQueue_free(dispatchQueueNode *head);
+
 genericBackupNode *insert_preScheduledJob_list(genericBackupNode *head, int job_release_time,
 											   int processor_release_time, int processors_allocated, int jobNumber);
 genericBackupNode *position_insert_preScheduledJobs(genericBackupNode *head, genericBackupNode *positionInsertVariable, int position);
