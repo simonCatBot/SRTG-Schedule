@@ -167,7 +167,7 @@ def main():
     parser.add_argument("--count", type=int, default=100, help="Jobs per set")
     parser.add_argument("--max-gcu", type=int, default=16, help="Max GCUs per job")
     parser.add_argument("--max-time", type=int, default=500, help="Time horizon")
-    parser.add_argument("--methods", default="0,1", help="Comma-separated methods to test")
+    parser.add_argument("--methods", default="0,1,2", help="Comma-separated methods to test")
     parser.add_argument("--modes", default="1,2,3,4,5,99", help="Comma-separated modes to test")
     parser.add_argument("--seed", type=int, default=None, help="Random seed")
     parser.add_argument("--keep-on-failure", action="store_true", help="Keep generated files for failing cases")

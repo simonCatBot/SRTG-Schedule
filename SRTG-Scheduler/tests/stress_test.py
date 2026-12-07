@@ -72,7 +72,7 @@ def main():
     parser.add_argument("--sizes", default="500,1000", help="Comma-separated job counts")
     parser.add_argument("--max-gcu", type=int, default=16, help="Max GCUs")
     parser.add_argument("--max-time", type=int, default=5000, help="Time horizon")
-    parser.add_argument("--methods", default="0,1", help="Methods to test")
+    parser.add_argument("--methods", default="0,1,2", help="Methods to test")
     parser.add_argument("--modes", default="1,2,3,4,5,99", help="Modes to test")
     parser.add_argument("--output", default="stress_results.csv", help="Output CSV")
     parser.add_argument("--seed", type=int, default=0xC0FFEE, help="Random seed")

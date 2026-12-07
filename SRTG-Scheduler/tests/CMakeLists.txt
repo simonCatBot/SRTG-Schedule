@@ -169,3 +169,13 @@ add_test(
     WORKING_DIRECTORY "${TEST_DIR}"
 )
 
+# Phase 4: CLI argument tests to cover entry-point error/help/hardware paths.
+add_test(
+    NAME cli_args
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/test_cli_args.py"
+            --exe "${SCHEDULER_EXE}"
+            --data-dir "${TEST_DATA_DIR}"
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+
