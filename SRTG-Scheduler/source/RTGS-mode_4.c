@@ -653,7 +653,7 @@ static int mode_4_enhanced_method(
 	if (GLOBAL_RTGS_METHOD >= RTGS_METHOD_ENHANCED && jobAttributesList[jobNumber].processor_req_m > 0)
 	{
 		// schedule with medium processor option
-		GLOBAL_CPU_JOBS--;
+		RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 		jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 		jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 		jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -667,7 +667,7 @@ static int mode_4_enhanced_method(
 		else if (jobAttributesList[jobNumber].processor_req_l > 0)
 		{
 			// schedule with low processor option
-			GLOBAL_CPU_JOBS--;
+			RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -689,7 +689,7 @@ static int mode_4_enhanced_method(
 			int deadlineExtended = ceil((float)((jobAttributesList[jobNumber].deadline - presentTime) * deadlineFlexibility));
 			jobAttributesList[jobNumber].deadline = jobAttributesList[jobNumber].deadline + deadlineExtended;
 			// schedule with high processor option with deadline flexibilty
-			GLOBAL_CPU_JOBS--;
+			RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_h;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_h;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -703,7 +703,7 @@ static int mode_4_enhanced_method(
 			else if (jobAttributesList[jobNumber].processor_req_m > 0)
 			{
 				// schedule with medium processor option with deadline flexibilty
-				GLOBAL_CPU_JOBS--;
+				RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 				jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 				jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 				jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
@@ -717,7 +717,7 @@ static int mode_4_enhanced_method(
 				else if (jobAttributesList[jobNumber].processor_req_l > 0)
 				{
 					// schedule with low processor option with deadline flexibilty
-					GLOBAL_CPU_JOBS--;
+					RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 					jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 					jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 					jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;

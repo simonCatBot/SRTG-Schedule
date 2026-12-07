@@ -4,12 +4,13 @@
 *
 * AEAP/ALAP improved bias prediction:
 *   When the regular book-keeper cannot schedule a job immediately, try to
-*   back-fill it into the gap before the first ALAP reservation.  The gap
+*   back-fill it into the gap before the first future reservation.  The gap
 *   uses the currently available GCUs (accounting for running jobs).  If no
 *   such gap exists, reject the job to the CPU.
 */
 
-#include"RTGS.h"
+#include "RTGS.h"
+#include <limits.h>
 
 int AEAP_ALAP_improve
 (
@@ -22,9 +23,8 @@ int AEAP_ALAP_improve
 )
 {
 	PROFILER_START(SRTG, AEAP_ALAP_improve)
-	(void)jobScheduledQueueList;
 
-	if (GLOBAL_preScheduleList == NULL)
+	if (GLOBAL_preScheduleList == NULL && (jobScheduledQueueList == NULL || *jobScheduledQueueList == NULL))
 	{
 		if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
 			jobAttributesList[jobNumber].schedule_hardware = 2;
@@ -34,7 +34,7 @@ int AEAP_ALAP_improve
 			GLOBAL_CPU_JOBS++;
 		}
 		if (GLOBAL_RTGS_DEBUG_MSG > 1) {
-			printf("AEAP_ALAP_improve: No ALAP reservations to back-fill, Job-%d REJECTED\n", jobNumber);
+			printf("AEAP_ALAP_improve: No future reservations to back-fill, Job-%d REJECTED\n", jobNumber);
 			printf("AEAP_ALAP_improve: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
 		}
 		PROFILER_STOP(SRTG, AEAP_ALAP_improve)
@@ -45,9 +45,25 @@ int AEAP_ALAP_improve
 	int exec = jobAttributesList[jobNumber].execution_time;
 	int deadline = jobAttributesList[jobNumber].deadline;
 
-	// Try to back-fill into the gap before the first pre-scheduled reservation.
+	// Try to back-fill into the gap before the first future reservation.
+	// The limiting event is the earliest of:
+	//   - the first ALAP reservation (GLOBAL_preScheduleList->data)
+	//   - the first AEAP-queued dispatch (jobScheduledQueueList->job_release_time)
 	int gap_start = present_time;
-	int gap_end = GLOBAL_preScheduleList->data;
+	int gap_end = INT_MAX;
+	if (GLOBAL_preScheduleList != NULL)
+	{
+		gap_end = GLOBAL_preScheduleList->data;
+	}
+	if (jobScheduledQueueList != NULL && *jobScheduledQueueList != NULL)
+	{
+		scheduledResourceNode *queue = *jobScheduledQueueList;
+		if (queue->job_release_time < gap_end)
+		{
+			gap_end = queue->job_release_time;
+		}
+	}
+
 	if (gap_start + exec <= gap_end && gap_start + exec <= deadline && req <= processors_available)
 	{
 		int processor_release_time = gap_start + exec;
@@ -76,7 +92,7 @@ int AEAP_ALAP_improve
 		return processors_available - processorsInUse;
 	}
 
-	// No safe preScheduleList gap fits; reject to CPU.
+	// No safe gap fits; reject to CPU.
 	if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
 		jobAttributesList[jobNumber].schedule_hardware = 2;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
@@ -85,7 +101,7 @@ int AEAP_ALAP_improve
 		GLOBAL_CPU_JOBS++;
 	}
 	if (GLOBAL_RTGS_DEBUG_MSG > 1) {
-		printf("AEAP_ALAP_improve: Job-%d will not fit in any ALAP gap, Job REJECTED\n", jobNumber);
+		printf("AEAP_ALAP_improve: Job-%d will not fit in any gap, Job REJECTED\n", jobNumber);
 		printf("AEAP_ALAP_improve: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
 	}
 
