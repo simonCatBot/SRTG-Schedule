@@ -6,6 +6,7 @@
 #include "RTGS.h"
 #include "RTGS_Global.h"
 
+
 /**********************************************************************************************************
 usage information
 ***********************************************************************************************************/
@@ -325,6 +326,15 @@ int main(int argc, char *argv[])
 	PROFILER_START(SRTG, RTG_Schedule)
 
 	int64_t start_t = RTGS_GetClockCounter();
+
+	SchedulerContext *ctx = SchedulerContext_create(GLOBAL_MAX_PROCESSORS, GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT, GLOBAL_RTGS_DEBUG_MSG);
+	if (ctx == NULL) {
+		printf("The Scheduler Failed to allocate scheduler context\n");
+		return RTGS_ERROR_NO_MEMORY;
+	}
+	ctx->rtgs_method = GLOBAL_RTGS_METHOD;
+	SchedulerContext_set_current(ctx);
+
 	status = scheduler_main(jobsListFileName, releaseTimeFilename, schedulerMode); // scheduler call
 	int64_t end_t = RTGS_GetClockCounter();
 
@@ -344,6 +354,9 @@ int main(int argc, char *argv[])
 		printf("Total Time Taken by SRTG Scheduler  - %0.2f ms\n", Scheduler_time);
 	}
 
+
+	SchedulerContext_set_current(NULL);
+	SchedulerContext_destroy(ctx);
 
 	RTGS_Cleanup();
 

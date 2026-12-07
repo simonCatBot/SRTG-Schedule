@@ -396,7 +396,7 @@ static int Mode_3_AEAP(
 
 					int processorsInUse = jobAttributesList[jobNumber].processor_req;
 					int processorReleaseTime = jobReleaseTime + jobAttributesList[jobNumber].execution_time;
-					int presentTimeL = presentTime;
+					int presentTime = presentTime;
 					int scheduleMethod = RTGS_SCHEDULE_METHOD_AEAP;
 
 					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
@@ -409,8 +409,8 @@ static int Mode_3_AEAP(
 						printf("Mode 3 AEAP: The Job:%d scheduled\n", jobNumber);
 						printf("Mode 3 AEAP: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
 					}
-					queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL, scheduleMethod, jobNumber, processorsAllocatedList);
-					job_queue_handler(processorsInUse, jobReleaseTime, presentTimeL, scheduleMethod, jobNumber, jobScheduledQueueList);
+					queue_job_execution(processorsInUse, processorReleaseTime, presentTime, scheduleMethod, jobNumber, processorsAllocatedList);
+					job_queue_handler(processorsInUse, jobReleaseTime, presentTime, scheduleMethod, jobNumber, jobScheduledQueueList);
 					break;
 				}
 				else
@@ -468,7 +468,7 @@ static int Mode_3_AEAP(
 					jobReleaseTime = localProcessorsAllocatedList->processor_release_time;
 					int processorsInUse = jobAttributesList[jobNumber].processor_req;
 					int processorReleaseTime = jobReleaseTime + jobAttributesList[jobNumber].execution_time;
-					int presentTimeL = presentTime;
+					int presentTime = presentTime;
 					int scheduleMethod = RTGS_SCHEDULE_METHOD_AEAP;
 
 					int availAlapProcessors = localProcessors - jobAttributesList[GLOBAL_preScheduleList->jobNumber].processor_req;
@@ -495,9 +495,9 @@ static int Mode_3_AEAP(
 							printf("Mode 3 AEAP: Condition-3 The Job:%d scheduled\n", jobNumber);
 							printf("Mode 3 AEAP: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
 						}
-						queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL,
+						queue_job_execution(processorsInUse, processorReleaseTime, presentTime,
 											scheduleMethod, jobNumber, processorsAllocatedList);
-						job_queue_handler(processorsInUse, jobReleaseTime, presentTimeL,
+						job_queue_handler(processorsInUse, jobReleaseTime, presentTime,
 										  scheduleMethod, jobNumber, jobScheduledQueueList);
 						break;
 					}
@@ -517,9 +517,9 @@ static int Mode_3_AEAP(
 							printf("Mode 3 AEAP: Condition-2 The Job:%d scheduled\n", jobNumber);
 							printf("Mode 3 AEAP: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
 						}
-						queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL,
+						queue_job_execution(processorsInUse, processorReleaseTime, presentTime,
 											scheduleMethod, jobNumber, processorsAllocatedList);
-						job_queue_handler(processorsInUse, jobReleaseTime, presentTimeL,
+						job_queue_handler(processorsInUse, jobReleaseTime, presentTime,
 										  scheduleMethod, jobNumber, jobScheduledQueueList);
 						break;
 					}
@@ -606,9 +606,6 @@ static int Mode_3_book_keeper(
 	scheduledResourceNode **processorsAllocatedList,
 	scheduledResourceNode **jobScheduledQueueList)
 {
-	int processorsInUse = 0, processorReleaseTime = 0;
-	int presentTimeL = presentTime;
-	int scheduleMethod = RTGS_SCHEDULE_METHOD_NOT_DEFINED;
 	if (GLOBAL_RTGS_DEBUG_MSG > 1)
 	{
 		printf("Mode-3 Book Keeper:: Job::%d --> processor_req:%d execution_time:%d, deadline:%d, latest_schedulable_time:%d\n",
@@ -624,36 +621,13 @@ static int Mode_3_book_keeper(
 			// GCUs needed lesser than the ALAP limit
 			if (jobAttributesList[jobNumber].processor_req < GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT)
 			{
-				if (jobAttributesList[jobNumber].execution_time + presentTimeL <= jobAttributesList[jobNumber].deadline)
+				if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
 				{
-					processorsAvailable = processorsAvailable - jobAttributesList[jobNumber].processor_req;
-					processorsInUse = jobAttributesList[jobNumber].processor_req;
-					processorReleaseTime = jobAttributesList[jobNumber].execution_time + presentTimeL;
-					scheduleMethod = RTGS_SCHEDULE_METHOD_IMMEDIATE;
-					// Job call for the GPU to handle the given Jobs and number of blocks//
-					queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL, scheduleMethod, jobNumber, processorsAllocatedList);
-					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
-					jobAttributesList[jobNumber].rescheduled_execution = -1;
-					jobAttributesList[jobNumber].scheduled_execution = presentTimeL;
-					jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + presentTimeL;
-					GLOBAL_GPU_JOBS++;
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Mode-3 Book Keeper:: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
-					}
+					processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
 				}
 				else
 				{
-					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
-					jobAttributesList[jobNumber].rescheduled_execution = -1;
-					jobAttributesList[jobNumber].completion_time = -1;
-					jobAttributesList[jobNumber].scheduled_execution = -1;
-					GLOBAL_CPU_JOBS++;
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Mode-3 Book Keeper:: Job-%d will not complete before it's deadline, Job REJECTED\n", jobNumber);
-						printf("Mode-3 Book Keeper:: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
-					}
+					book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
 				}
 			}
 			else
@@ -680,82 +654,36 @@ static int Mode_3_book_keeper(
 				}
 				// condition 1
 				if (jobAttributesList[jobNumber].processor_req <= availAlapProcessors &&
-					(futureRelease == 0 || (presentTimeL + jobAttributesList[jobNumber].execution_time) <= futureRelease))
+					(futureRelease == 0 || (presentTime + jobAttributesList[jobNumber].execution_time) <= futureRelease))
 				{
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Mode-3 Book Keeper:: Job:%d SATISFIED CONDITION 1\n", jobNumber);
 					}
-					if (jobAttributesList[jobNumber].execution_time + presentTimeL <= jobAttributesList[jobNumber].deadline)
+					if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
 					{
-						processorsAvailable = processorsAvailable - jobAttributesList[jobNumber].processor_req;
-						processorsInUse = jobAttributesList[jobNumber].processor_req;
-						processorReleaseTime = jobAttributesList[jobNumber].execution_time + presentTimeL;
-						scheduleMethod = RTGS_SCHEDULE_METHOD_IMMEDIATE;
-						queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL, scheduleMethod, jobNumber, processorsAllocatedList);
-						// TBD:: Job call for the GPU to handle the given Jobs and number of blocks//
-						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
-						jobAttributesList[jobNumber].rescheduled_execution = -1;
-						jobAttributesList[jobNumber].scheduled_execution = presentTimeL;
-						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + presentTimeL;
-						GLOBAL_GPU_JOBS++;
-						if (GLOBAL_RTGS_DEBUG_MSG > 1)
-						{
-							printf("Mode-3 Book Keeper:: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
-						}
+						processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
 					}
 					else
 					{
-						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
-						jobAttributesList[jobNumber].rescheduled_execution = -1;
-						jobAttributesList[jobNumber].completion_time = -1;
-						jobAttributesList[jobNumber].scheduled_execution = -1;
-						GLOBAL_CPU_JOBS++;
-						if (GLOBAL_RTGS_DEBUG_MSG > 1)
-						{
-							printf("Mode-3 Book Keeper:: Job-%d will not complete before it's deadline, Job REJECTED\n", jobNumber);
-							printf("Mode-3 Book Keeper:: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
-						}
+						book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
 					}
 				}
 				// condition 2
-				else if ((presentTimeL + jobAttributesList[jobNumber].execution_time) <= GLOBAL_preScheduleList->data)
+				else if ((presentTime + jobAttributesList[jobNumber].execution_time) <= GLOBAL_preScheduleList->data)
 				{
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
 						printf("Mode-3 Book Keeper:: Job:%d SATISFIED CONDITION 2\n", jobNumber);
 					}
-					if (jobAttributesList[jobNumber].execution_time + presentTimeL <= jobAttributesList[jobNumber].deadline)
+					if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
 					{
 
-						processorsAvailable = processorsAvailable - jobAttributesList[jobNumber].processor_req;
-						processorsInUse = jobAttributesList[jobNumber].processor_req;
-						processorReleaseTime = jobAttributesList[jobNumber].execution_time + presentTimeL;
-						scheduleMethod = RTGS_SCHEDULE_METHOD_IMMEDIATE;
-						queue_job_execution(processorsInUse, processorReleaseTime, presentTimeL, scheduleMethod, jobNumber, processorsAllocatedList);
-						// TBD:: Job call for the GPU to handle the given Jobs and number of blocks//
-						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
-						jobAttributesList[jobNumber].rescheduled_execution = -1;
-						jobAttributesList[jobNumber].scheduled_execution = presentTimeL;
-						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + presentTimeL;
-						GLOBAL_GPU_JOBS++;
-						if (GLOBAL_RTGS_DEBUG_MSG > 1)
-						{
-							printf("Mode-3 Book Keeper:: Jobs ACCEPTED count --> %d\n", GLOBAL_GPU_JOBS);
-						}
+						processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
 					}
 					else
 					{
-						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
-						jobAttributesList[jobNumber].rescheduled_execution = -1;
-						jobAttributesList[jobNumber].completion_time = -1;
-						jobAttributesList[jobNumber].scheduled_execution = -1;
-						GLOBAL_CPU_JOBS++;
-						if (GLOBAL_RTGS_DEBUG_MSG > 1)
-						{
-							printf("Mode-3 Book Keeper:: Job-%d will not complete before it's deadline, Job REJECTED\n", jobNumber);
-							printf("Mode-3 Book Keeper:: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
-						}
+						book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
 					}
 				}
 				else

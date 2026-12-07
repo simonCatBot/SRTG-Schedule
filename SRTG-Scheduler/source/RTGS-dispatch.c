@@ -20,6 +20,14 @@ int Retrieve_processors
 	{
 		if (localProcessorsAllocatedList->data == present_time)
 		{
+			SchedulerContext *ctx = SchedulerContext_current();
+			if (ctx != NULL) {
+				timeline_remove_reservation(ctx, present_time,
+					localProcessorsAllocatedList->processor_release_time - present_time,
+					localProcessorsAllocatedList->processors_allocated,
+					localProcessorsAllocatedList->jobNumber);
+			}
+
 			processors_available = processors_available + localProcessorsAllocatedList->processors_allocated;
 			if (GLOBAL_RTGS_DEBUG_MSG > 2) {
 				// TBD:: Data return handling needed
