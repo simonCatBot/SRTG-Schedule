@@ -1,5 +1,5 @@
 /*
-* RTGS-dispatche.c
+* RTGS-dispatch.c
 *      Author: Kiriti Nagesh Gowda
 */
 

@@ -285,8 +285,8 @@ extern "C" void __stdcall PROFILER_SHUTDOWN()
 		if (profiler_data)
 		{
 			dump_profile_log();
-			delete profiler_data;
-			delete profiler_clock;
+			delete[] profiler_data;
+			delete[] profiler_clock;
 			profiler_data = 0;
 			profiler_clock = 0;
 		}

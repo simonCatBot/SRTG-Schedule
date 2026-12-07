@@ -1,4 +1,7 @@
-export RGTS_DEBUG_MSG=4
+#!/bin/bash
+set -uo pipefail
+
+export RTGS_DEBUG_MSG=4
 # Error & Help Cases
 ./bin/SRTG-Scheduler
 ./bin/SRTG-Scheduler --h
