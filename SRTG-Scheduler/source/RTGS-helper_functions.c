@@ -1085,15 +1085,15 @@ void print_processorsAllocated_list(scheduledResourceNode *head)
 	{
 		if (temp->jobNumber != MULTIPLE_JOBS_SCHEDULED)
 		{
-			printf("	Job-%d	-- Completion Time:%d,	Processors Retrived:%d\n", temp->jobNumber, temp->data, temp->processors_allocated);
+			printf("	Job-%d	-- Completion Time:%d,	Processors Retrieved:%d\n", temp->jobNumber, temp->data, temp->processors_allocated);
 		}
 		else
 		{
 			scheduledResourceNode *temp1 = temp->job_next;
-			printf("	Job-MJ	-- Completion Time:%d,	Processors Retrived:%d\n", temp->data, temp->processors_allocated);
+			printf("	Job-MJ	-- Completion Time:%d,	Processors Retrieved:%d\n", temp->data, temp->processors_allocated);
 			while (temp1 != NULL)
 			{
-				printf("	      	   Job-%d	-- Schdeuled for Completion\n", temp1->jobNumber);
+				printf("	      	   Job-%d	-- Scheduled for Completion\n", temp1->jobNumber);
 				temp1 = temp1->job_next;
 			}
 		}
@@ -1120,7 +1120,7 @@ void print_preScheduledJob_list(scheduledResourceNode *head)
 			printf("	Job-MJ	-- Job Release Time:%d,	Processor Allocated:%d\n", temp->data, temp->processors_allocated);
 			while (temp1 != NULL)
 			{
-				printf("	      	   Job-%d	-- Schdeuled for Release -- Processors Allocated:%d\n", temp1->jobNumber, temp1->processors_allocated);
+				printf("	      	   Job-%d	-- Scheduled for Release -- Processors Allocated:%d\n", temp1->jobNumber, temp1->processors_allocated);
 				temp1 = temp1->job_next;
 			}
 		}

@@ -36,14 +36,14 @@ int ALAP_improve
 		{
 			int jobImproveID = localJobScheduledQueueList->jobNumber;
 			if (GLOBAL_RTGS_DEBUG_MSG > 2) {
-				printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
+				printf("As Late As Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
 				printf("ALAP-I -- GLOBAL_preScheduleList->data: %d && jobScheduledQueueList: %d\n", localPreScheduleList->data, localJobScheduledQueueList->data);
 			}
 			int completionTime = present_time + jobAttributesList[jobImproveID].execution_time;
 			if (completionTime > jobAttributesList[jobImproveID].deadline)
 			{
 				if (GLOBAL_RTGS_DEBUG_MSG > 2) {
-					printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
+					printf("As Late As Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
 				}
 			}
 			else
@@ -83,13 +83,13 @@ int ALAP_improve
 					if (completionTime > jobAttributesList[jobImproveID].deadline)
 					{
 						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
-							printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
+							printf("As Late As Possible Improved (ALAP-I) -- Job-%d rescheduled completion would miss deadline\n", jobImproveID);
 						}
 					}
 					else
 					{
 						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
-							printf("As Late Aa Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
+							printf("As Late As Possible Improved (ALAP-I) -- Job-%d is verified for ALAP IMPROVED scheduling\n", jobImproveID);
 							printf("ALAP-I -- GLOBAL_preScheduleList->data: %d && jobScheduledQueueList: %d\n", localPreScheduleList->data, t1->data);
 						}
 						// job attribute updates

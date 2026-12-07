@@ -351,7 +351,7 @@ int RTGS_mode_1(char *jobsListFileName, char *releaseTimeFilename)
 			numReleases++;
 			if (numReleases > maxReleases)
 			{
-				printf("RTGS Mode 1 ERROR --  Job Release Time exceded Max Releases\n");
+				printf("RTGS Mode 1 ERROR --  Job Release Time exceeded Max Releases\n");
 				return RTGS_ERROR_INVALID_PARAMETERS;
 			}
 		}
