@@ -20,6 +20,15 @@ void queue_job_execution
 {
 	PROFILER_START(SRTG, queue_job_execution)
 	// TBD:: Sending Data and Jobs to GPU
+
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx != NULL && schedule_method != RTGS_SCHEDULE_METHOD_NOT_DEFINED) {
+		int duration = processor_release_time - present_time;
+		if (duration > 0) {
+			timeline_add_reservation(ctx, present_time, duration, processorReleased, jobNumber);
+		}
+	}
+
 	*processorsAllocatedList = ascending_insert(*processorsAllocatedList, processor_release_time, processor_release_time,
 		processorReleased, jobNumber, schedule_method);
 	if (GLOBAL_RTGS_DEBUG_MSG > 1) {

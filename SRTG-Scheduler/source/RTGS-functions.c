@@ -14,6 +14,11 @@ int book_keeper_immediate_accept(jobAttributes *jobAttributesList, int jobNumber
 	int processorsInUse = jobAttributesList[jobNumber].processor_req;
 	int processor_release_time = jobAttributesList[jobNumber].execution_time + present_time;
 
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx != NULL) {
+		timeline_add_reservation(ctx, present_time, jobAttributesList[jobNumber].execution_time, processorsInUse, jobNumber);
+	}
+
 	queue_job_execution(processorsInUse, processor_release_time, present_time,
 		RTGS_SCHEDULE_METHOD_IMMEDIATE, jobNumber, processorsAllocatedList);
 
