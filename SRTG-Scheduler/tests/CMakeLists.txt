@@ -146,3 +146,36 @@ add_test(
             --debug 1
 )
 
+# Phase 4: randomized property-based invariant tests.
+# The generator and checker are kept in the tests source directory so imports
+# resolve without extra PYTHONPATH setup.
+add_test(
+    NAME randomized_invariants
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/test_invariants.py"
+            --exe "${SCHEDULER_EXE}"
+            --runs 50 --count 30 --seed 42
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+
+# Phase 4: small stress/performance test (kept short for CI).
+add_test(
+    NAME stress_test_small
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/stress_test.py"
+            --exe "${SCHEDULER_EXE}"
+            --sizes 100,200
+            --output "${CMAKE_CURRENT_BINARY_DIR}/stress_small.csv"
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+
+# Phase 4: CLI argument tests to cover entry-point error/help/hardware paths.
+add_test(
+    NAME cli_args
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/test_cli_args.py"
+            --exe "${SCHEDULER_EXE}"
+            --data-dir "${TEST_DATA_DIR}"
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+

@@ -1,0 +1,32 @@
+# Build directories
+build-*/
+build/
+
+# Coverage artifacts
+*.gcov
+*.gcno
+*.gcda
+coverage/
+coverage_html/
+lcov.info
+coverage.info
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+configure.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
