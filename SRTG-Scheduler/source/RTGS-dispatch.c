@@ -124,6 +124,12 @@ int Dispatch_queued_kernels
 							return RTGS_FAILURE;
 						}
 
+						if (processorsAllocatedAEAP_ADV == 0)
+						{
+							printf("Dispatch Queued Jobs -- RTGS_SCHEDULE_METHOD_AEAP_ADVANCED -- ERROR At TIME: %d while dispatching Job-%d\n", present_time, t1->jobNumber);
+							return RTGS_FAILURE;
+						}
+
 						processors_available = processors_available - processorsAllocatedAEAP_ADV;
 						queue_job_execution(processorsAllocatedAEAP_ADV, t1->processor_release_time, present_time,
 							t1->schedule_method, t1->jobNumber, processorsAllocatedList);
@@ -169,6 +175,11 @@ int Dispatch_queued_kernels
 						printf("Dispatch Queued Jobs -- RTGS_SCHEDULE_METHOD_ALAP -- ERROR At TIME: %d while dispatching Job-%d\n", present_time, localJobScheduledQueueList->jobNumber);
 						return RTGS_FAILURE;
 					}
+					if (processorsAllocatedALAP == 0)
+					{
+						printf("Dispatch Queued Jobs -- RTGS_SCHEDULE_METHOD_ALAP -- ERROR At TIME: %d while dispatching Job-%d\n", present_time, localJobScheduledQueueList->jobNumber);
+						return RTGS_FAILURE;
+					}
 					processors_available = processors_available - processorsAllocatedALAP;
 					queue_job_execution(processorsAllocatedALAP, localJobScheduledQueueList->processor_release_time, present_time,
 						localJobScheduledQueueList->schedule_method, localJobScheduledQueueList->jobNumber, processorsAllocatedList);
@@ -195,6 +206,11 @@ int Dispatch_queued_kernels
 						}
 					}
 					else {
+						printf("Dispatch Queued Jobs -- RTGS_SCHEDULE_METHOD_AEAP_ADVANCED -- ERROR At TIME: %d while dispatching Job-%d\n", present_time, localJobScheduledQueueList->jobNumber);
+						return RTGS_FAILURE;
+					}
+					if (processorsAllocatedAEAP_ADV == 0)
+					{
 						printf("Dispatch Queued Jobs -- RTGS_SCHEDULE_METHOD_AEAP_ADVANCED -- ERROR At TIME: %d while dispatching Job-%d\n", present_time, localJobScheduledQueueList->jobNumber);
 						return RTGS_FAILURE;
 					}

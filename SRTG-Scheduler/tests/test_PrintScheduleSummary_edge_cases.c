@@ -10,6 +10,8 @@
 #include "RTGS.h"
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 int main(void)
 {
@@ -52,6 +54,18 @@ int main(void)
         return 1;
     }
 
-    printf("PASS: RTGS_PrintScheduleSummary handled edge cases\n");
+    // Create a file named RTGS-Summary to force mkdir/fopen failures
+    system("rm -rf RTGS-Summary");
+    FILE *f = fopen("RTGS-Summary", "w");
+    if (f) fclose(f);
+    ret = RTGS_PrintScheduleSummary(1, 3, jobs);
+    remove("RTGS-Summary");
+    system("rm -rf RTGS-Summary");
+    if (ret == RTGS_SUCCESS) {
+        printf("FAIL: RTGS_PrintScheduleSummary should have failed when RTGS-Summary is a file\n");
+        return 1;
+    }
+
+    printf("PASS: RTGS_PrintScheduleSummary handled edge cases and file errors\n");
     return 0;
 }

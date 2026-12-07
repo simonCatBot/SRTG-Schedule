@@ -124,5 +124,20 @@ int ALAP
 		}
 		localProcessorsAllocatedList = localProcessorsAllocatedList->next;
 	}
+
+	// If the loop completed without scheduling the job, reject it to CPU.
+	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_UNKNOWN)
+	{
+		processorsDistList = clean_list(processorsDistList);
+		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].rescheduled_execution = -1;
+		jobAttributesList[jobNumber].completion_time = -1;
+		jobAttributesList[jobNumber].scheduled_execution = -1;
+		GLOBAL_CPU_JOBS++;
+		if (GLOBAL_RTGS_DEBUG_MSG > 1) {
+			printf("Mode 4 ALAP: The Job:%d Cannot be scheduled\n", jobNumber);
+			printf("Mode 4 ALAP: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
+		}
+	}
 	return processors_available;
 }

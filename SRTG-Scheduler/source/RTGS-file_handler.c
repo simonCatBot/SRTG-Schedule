@@ -64,9 +64,14 @@ int get_job_information(jobAttributes *kernelInfoList, const char *jobsListFileN
 		}
 
 		kernel_ID = atoi(jobAttributes[0]);
-		if (kernel_ID < 0)
+		if (kernel_ID < 0 || kernel_ID >= MAX_JOBS)
 		{
-			printf("ERROR::get_job_information - Job ID needs to be in the range 0 - N\n");
+			printf("ERROR::get_job_information - Job ID needs to be in the range 0 - %d\n", MAX_JOBS - 1);
+			return RTGS_ERROR_INVALID_PARAMETERS;
+		}
+		if (num_kernels >= MAX_JOBS)
+		{
+			printf("ERROR::get_job_information - Too many jobs (max %d)\n", MAX_JOBS);
 			return RTGS_ERROR_INVALID_PARAMETERS;
 		}
 		kernelInfoList[kernel_ID].processor_req = atoi(jobAttributes[1]);
@@ -154,9 +159,14 @@ int get_job_release_times(jobReleaseInfo *releaseTimeInfo, const char *releaseTi
 		}
 
 		releaseTime = atoi(jobAttributes[0]);
-		if (releaseTime < 0)
+		if (releaseTime < 0 || releaseTime >= MAX_RUN_TIME)
 		{
-			printf("ERROR::get_job_release_times - Job Release time needs to be in the range 0 - N\n");
+			printf("ERROR::get_job_release_times - Job Release time needs to be in the range 0 - %d\n", MAX_RUN_TIME - 1);
+			return RTGS_ERROR_INVALID_PARAMETERS;
+		}
+		if (numReleases >= MAX_JOBS)
+		{
+			printf("ERROR::get_job_release_times - Too many release entries (max %d)\n", MAX_JOBS);
 			return RTGS_ERROR_INVALID_PARAMETERS;
 		}
 

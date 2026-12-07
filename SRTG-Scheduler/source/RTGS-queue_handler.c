@@ -42,7 +42,7 @@ void job_queue_handler
 {
 	PROFILER_START(SRTG, job_queue_handler)
 	// TBD:: Sending Data and Jobs
-	if (schedule_method == RTGS_SCHEDULE_METHOD_ALAP){
+	if (schedule_method == RTGS_SCHEDULE_METHOD_ALAP || schedule_method == RTGS_SCHEDULE_METHOD_ALAP_ADVANCED){
 		*jobScheduledQueueList = ascending_insert(*jobScheduledQueueList, job_release_time, processor_release_time,
 			processorReleased, jobNumber, schedule_method);
 	}
@@ -50,7 +50,7 @@ void job_queue_handler
 		*jobScheduledQueueList = ascending_insert(*jobScheduledQueueList, job_release_time, processor_release_time,
 			processorReleased, jobNumber, schedule_method);
 	}
-	else if (schedule_method == RTGS_SCHEDULE_METHOD_AEAP) {
+	else if (schedule_method == RTGS_SCHEDULE_METHOD_AEAP || schedule_method == RTGS_SCHEDULE_METHOD_IMMEDIATE) {
 		*jobScheduledQueueList = ascending_insert(*jobScheduledQueueList, job_release_time, job_release_time,
 			processorReleased, jobNumber, schedule_method);
 	}

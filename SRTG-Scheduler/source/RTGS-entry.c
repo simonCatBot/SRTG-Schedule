@@ -344,5 +344,8 @@ int main(int argc, char *argv[])
 		printf("Total Time Taken by SRTG Scheduler  - %0.2f ms\n", Scheduler_time);
 	}
 
+
+	RTGS_Cleanup();
+
 	return status;
 }

@@ -113,6 +113,12 @@ static int test_file_handler_malformed_inputs(void)
         return 1;
     }
 
+    int ret6 = get_job_information(jobs, TEST_DATA_DIR "/jobs-too-many.csv");
+    if (ret6 != RTGS_ERROR_INVALID_PARAMETERS) {
+        printf("FAIL: get_job_information did not reject job id out of bounds (got %d)\n", ret6);
+        return 1;
+    }
+
     int ret4 = get_job_release_times(release, TEST_DATA_DIR "/releases-too-few-fields.csv");
     if (ret4 != RTGS_ERROR_NOT_SUFFICIENT) {
         printf("FAIL: get_job_release_times did not reject too-few fields (got %d)\n", ret4);
@@ -122,6 +128,12 @@ static int test_file_handler_malformed_inputs(void)
     int ret5 = get_job_release_times(release, TEST_DATA_DIR "/releases-negative-time.csv");
     if (ret5 != RTGS_ERROR_INVALID_PARAMETERS) {
         printf("FAIL: get_job_release_times did not reject negative time (got %d)\n", ret5);
+        return 1;
+    }
+
+    int ret7 = get_job_release_times(release, TEST_DATA_DIR "/releases-too-large-time.csv");
+    if (ret7 != RTGS_ERROR_INVALID_PARAMETERS) {
+        printf("FAIL: get_job_release_times did not reject out-of-bounds time (got %d)\n", ret7);
         return 1;
     }
 
