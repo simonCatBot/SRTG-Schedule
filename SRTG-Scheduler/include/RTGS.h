@@ -274,6 +274,41 @@ void queue_job_execution(int processorReleased, int processorReleaseTime, int pr
 int Kernel_book_keeper(jobAttributes *jobAttibutesList, int jobNumber, int processors_available, int present_time,
 					   scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
+/*! \brief Dispatch table used to parameterize the core book-keeper so each mode
+ *         can plug in its own ALAP/AEAP/advanced helper implementations.
+ */
+typedef int (*RTGS_BookKeeperHelperFn)(jobAttributes *jobAttributesList, int jobNumber, int present_time,
+									   int processors_available, scheduledResourceNode **processorsAllocatedList,
+									   scheduledResourceNode **jobScheduledQueueList);
+
+/*! \brief Fallback behavior when a non-compute-intensive job cannot be scheduled
+ *         immediately while an ALAP reservation is set.
+ */
+enum RTGS_bookkeeper_fallback_e
+{
+	RTGS_FALLBACK_DEFAULT = 0,		/*!< ALAP_improve, then AEAP or AEAP_advanced. */
+	RTGS_FALLBACK_AEAP_ADVANCED_ONLY = 1, /*!< AEAP_advanced only (Mode 4 style). */
+	RTGS_FALLBACK_REJECT_CPU = 2,		/*!< Reject to CPU (Mode 3 style). */
+};
+
+/*! \brief Mode-specific dispatch table for RTGS_book_keeper. */
+typedef struct
+{
+	RTGS_BookKeeperHelperFn alap;
+	RTGS_BookKeeperHelperFn alap_advanced;
+	RTGS_BookKeeperHelperFn aeap;
+	RTGS_BookKeeperHelperFn aeap_advanced;
+	RTGS_BookKeeperHelperFn processors_unavailable;
+	RTGS_BookKeeperHelperFn improver;
+	enum RTGS_bookkeeper_fallback_e fallback_policy;
+	const char *label;
+} RTGS_ModeDispatch;
+
+//! \brief Parameterized core book-keeper used by all scheduler modes.
+int RTGS_book_keeper(jobAttributes *jobAttibutesList, int jobNumber, int processors_available, int present_time,
+					 scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList,
+					 const RTGS_ModeDispatch *dispatch);
+
 //! \brief Function to
 int Processors_unavailable(jobAttributes *jobAttibutesList, int jobNumber, int present_time, int processors_available,
 						   scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);

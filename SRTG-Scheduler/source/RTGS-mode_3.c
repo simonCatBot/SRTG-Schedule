@@ -598,6 +598,17 @@ static int Mode_3_Processors_Unavailable(
 	return processorsAvailable;
 }
 
+static const RTGS_ModeDispatch mode_3_dispatch = {
+	.alap = Mode_3_ALAP,
+	.alap_advanced = Mode_3_ALAP_advanced,
+	.aeap = Mode_3_AEAP,
+	.aeap_advanced = Mode_3_AEAP,
+	.processors_unavailable = Mode_3_Processors_Unavailable,
+	.improver = NULL,
+	.fallback_policy = RTGS_FALLBACK_REJECT_CPU,
+	.label = "Mode-3 Book Keeper"
+};
+
 static int Mode_3_book_keeper(
 	jobAttributes *jobAttributesList,
 	int jobNumber,
@@ -606,118 +617,11 @@ static int Mode_3_book_keeper(
 	scheduledResourceNode **processorsAllocatedList,
 	scheduledResourceNode **jobScheduledQueueList)
 {
-	if (GLOBAL_RTGS_DEBUG_MSG > 1)
-	{
-		printf("Mode-3 Book Keeper:: Job::%d --> processor_req:%d execution_time:%d, deadline:%d, latest_schedulable_time:%d\n",
-			   jobNumber, jobAttributesList[jobNumber].processor_req, jobAttributesList[jobNumber].execution_time,
-			   jobAttributesList[jobNumber].deadline, jobAttributesList[jobNumber].latest_schedulable_time);
-	}
-
-	// If processors available is greater than the required processors by the jobAttributesList
-	if (jobAttributesList[jobNumber].processor_req <= processorsAvailable)
-	{
-		if (GLOBAL_preScheduleList == NULL)
-		{
-			// GCUs needed lesser than the ALAP limit
-			if (jobAttributesList[jobNumber].processor_req < GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT)
-			{
-				if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
-				{
-					processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
-				}
-				else
-				{
-					book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
-				}
-			}
-			else
-			{
-				if (GLOBAL_RTGS_DEBUG_MSG > 1)
-				{
-					printf("Mode 3 Book Keeper:: Job:%d is compute intensive, sent for ALAP execution\n", jobNumber);
-				}
-				processorsAvailable = Mode_3_ALAP(jobAttributesList, jobNumber, presentTime,
-												  processorsAvailable, processorsAllocatedList, jobScheduledQueueList);
-			}
-		}
-		else
-		{
-			// GCUs needed lesser than the limit
-			if (jobAttributesList[jobNumber].processor_req < GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT)
-			{
-				int availAlapProcessors = processorsAvailable - jobAttributesList[GLOBAL_preScheduleList->jobNumber].processor_req;
-				int futureRelease = 0;
-				if (GLOBAL_preScheduleList->next != NULL)
-				{
-					genericBackupNode *future_preScheduleList = GLOBAL_preScheduleList->next;
-					futureRelease = future_preScheduleList->data;
-				}
-				// condition 1
-				if (jobAttributesList[jobNumber].processor_req <= availAlapProcessors &&
-					(futureRelease == 0 || (presentTime + jobAttributesList[jobNumber].execution_time) <= futureRelease))
-				{
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Mode-3 Book Keeper:: Job:%d SATISFIED CONDITION 1\n", jobNumber);
-					}
-					if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
-					{
-						processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
-					}
-					else
-					{
-						book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
-					}
-				}
-				// condition 2
-				else if ((presentTime + jobAttributesList[jobNumber].execution_time) <= GLOBAL_preScheduleList->data)
-				{
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Mode-3 Book Keeper:: Job:%d SATISFIED CONDITION 2\n", jobNumber);
-					}
-					if (jobAttributesList[jobNumber].execution_time + presentTime <= jobAttributesList[jobNumber].deadline)
-					{
-
-						processorsAvailable = book_keeper_immediate_accept(jobAttributesList, jobNumber, processorsAvailable, presentTime, processorsAllocatedList, jobScheduledQueueList, "Mode-3 Book Keeper");
-					}
-					else
-					{
-						book_keeper_reject_cpu(jobAttributesList, jobNumber, "Mode-3 Book Keeper", "will not complete before it's deadline");
-					}
-				}
-				else
-				{
-					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
-					jobAttributesList[jobNumber].rescheduled_execution = -1;
-					jobAttributesList[jobNumber].completion_time = -1;
-					jobAttributesList[jobNumber].scheduled_execution = -1;
-					GLOBAL_CPU_JOBS++;
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Mode-3 Book Keeper:: Job-%d REJECTED ALAP job is set\n", jobNumber);
-						printf("Mode-3 Book Keeper:: Jobs REJECTED count --> %d\n", GLOBAL_CPU_JOBS);
-					}
-				}
-			}
-			else
-			{
-				processorsAvailable = Mode_3_ALAP_advanced(jobAttributesList, jobNumber, presentTime,
-														   processorsAvailable, processorsAllocatedList, jobScheduledQueueList);
-			}
-		}
-	}
-	else
-	{
-		// Schedule the jobAttributesList to be released in a future time
-		processorsAvailable = Mode_3_Processors_Unavailable(jobAttributesList, jobNumber, presentTime,
-															processorsAvailable, processorsAllocatedList, jobScheduledQueueList);
-	}
-	return processorsAvailable;
+	return RTGS_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+							processorsAllocatedList, jobScheduledQueueList, &mode_3_dispatch);
 }
 
 /***********************************************************************************************************
-MODE 3 Enhanced Method FUNCTIONS
 **********************************************************************************************************/
 static int mode_3_enhanced_method(
 	jobAttributes *jobAttributesList,

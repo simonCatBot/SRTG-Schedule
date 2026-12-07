@@ -7,7 +7,9 @@ build/
 *.gcno
 *.gcda
 coverage/
+coverage_html/
 lcov.info
+coverage.info
 
 # IDE / editor
 .vscode/
@@ -23,3 +25,8 @@ Thumbs.db
 # Logs
 *.log
 configure.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
