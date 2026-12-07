@@ -834,6 +834,16 @@ void RTGS_Cleanup(void)
 	}
 }
 
+//! \brief Safely decrement GLOBAL_CPU_JOBS if the job is currently marked CPU.
+//!        Used before retrying a job with medium/low processor-time configurations.
+void RTGS_DecrementCpuJobCount(jobAttributes *jobAttributesList, int jobNumber)
+{
+	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU)
+	{
+		GLOBAL_CPU_JOBS--;
+	}
+}
+
 //Ascending insert function
 scheduledResourceNode *ascending_insert(
 	scheduledResourceNode *head,

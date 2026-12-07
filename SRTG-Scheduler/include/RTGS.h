@@ -378,6 +378,9 @@ int alap_advanced_reject_job(int jobNumber, jobAttributes *jobAttributesList, in
 // Free remaining scheduler state at shutdown (best-effort leak cleanup)
 void RTGS_Cleanup(void);
 
+//! \brief Safely decrement GLOBAL_CPU_JOBS if the job is currently marked CPU.
+void RTGS_DecrementCpuJobCount(jobAttributes *jobAttributesList, int jobNumber);
+
 //! \brief Get the current scheduler context.
 SchedulerContext *SchedulerContext_current(void);
 //! \brief Set the current scheduler context.
