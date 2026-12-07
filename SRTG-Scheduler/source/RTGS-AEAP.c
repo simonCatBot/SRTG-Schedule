@@ -6,22 +6,56 @@
 #include"RTGS.h"
 #include<stdlib.h>
 
+static void scheduled_list_free(scheduledResourceNode *head)
+{
+	while (head != NULL) {
+		scheduledResourceNode *next = head->next;
+		free(head);
+		head = next;
+	}
+}
 static scheduledResourceNode *scheduled_list_copy(scheduledResourceNode *head)
 {
 	scheduledResourceNode *newHead = NULL, *tail = NULL;
 	while (head != NULL) {
 		scheduledResourceNode *n = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
 		if (n == NULL) {
-			scheduledResourceNode *cur = newHead;
-			while (cur != NULL) {
-				scheduledResourceNode *next = cur->next;
-				free(cur);
-				cur = next;
-			}
+			scheduled_list_free(newHead);
 			return NULL;
 		}
 		*n = *head;
 		n->next = NULL;
+		// deep copy co-released job_next chain
+		if (head->job_next != NULL) {
+			scheduledResourceNode *jnHead = NULL, *jnTail = NULL;
+			scheduledResourceNode *jn = head->job_next;
+			while (jn != NULL) {
+				scheduledResourceNode *jnCopy = (scheduledResourceNode *)malloc(sizeof(scheduledResourceNode));
+				if (jnCopy == NULL) {
+					scheduledResourceNode *cur = jnHead;
+					while (cur != NULL) {
+						scheduledResourceNode *next = cur->job_next;
+						free(cur);
+						cur = next;
+					}
+					scheduled_list_free(newHead);
+					return NULL;
+				}
+				*jnCopy = *jn;
+				jnCopy->next = NULL;
+				jnCopy->job_next = NULL;
+				if (jnHead == NULL) {
+					jnHead = jnTail = jnCopy;
+				} else {
+					jnTail->job_next = jnCopy;
+					jnTail = jnCopy;
+				}
+				jn = jn->job_next;
+			}
+			n->job_next = jnHead;
+		} else {
+			n->job_next = NULL;
+		}
 		if (newHead == NULL) {
 			newHead = tail = n;
 		} else {
@@ -33,14 +67,6 @@ static scheduledResourceNode *scheduled_list_copy(scheduledResourceNode *head)
 	return newHead;
 }
 
-static void scheduled_list_free(scheduledResourceNode *head)
-{
-	while (head != NULL) {
-		scheduledResourceNode *next = head->next;
-		free(head);
-		head = next;
-	}
-}
 
 int AEAP
 (
