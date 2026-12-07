@@ -287,11 +287,11 @@ int AEAP(jobAttributes *jobAttibutesList, int jobNumber, int present_time, int p
 		 scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
 //! \brief Function to
-int AEAP_ALAP_improve(jobAttributes *jobAttibutesList, int job_release_time, int present_time, int processors_available,
+int AEAP_ALAP_improve(jobAttributes *jobAttributesList, int jobNumber, int present_time, int processors_available,
 					  scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
 //! \brief Function to
-int AEAP_advanced(jobAttributes *jobAttibutesList, int jobNumber, int present_time, int processors_available,
+int AEAP_advanced(jobAttributes *jobAttributesList, int jobNumber, int present_time, int processors_available,
 				  scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
 //! \brief Function to
