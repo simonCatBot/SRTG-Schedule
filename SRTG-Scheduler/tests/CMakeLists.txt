@@ -133,3 +133,16 @@ add_test(
             --modes "1,2,3,4,5,99"
             --debug 1
 )
+
+add_test(
+    NAME mode_regression_aperiodic_csv_enhanced_method1
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/run_mode_tests.py"
+            --exe "${SCHEDULER_EXE}"
+            --jobs "${TEST_DATA_DIR}/aperiodic-set-0-syntheticJobs.csv"
+            --releases "${TEST_DATA_DIR}/aperiodic-set-0-syntheticJobReleaseTimes.csv"
+            --modes "5"
+            --method 1
+            --debug 1
+)
+
