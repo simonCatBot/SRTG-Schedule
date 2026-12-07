@@ -54,6 +54,8 @@ parser.add_argument('--release_bias',   type=str, 	default='single',
                     help='Job Release bias [single, or multiple] - optional (default:single)')
 parser.add_argument('--method',           type=int, 	default=0,
                     help='Scheduler Method [0:Base, 1:Enhanced, or 2:Enhanced with varying quality of services] - optional (default:0)')
+parser.add_argument('--seed',             type=int, 	default=None,
+                    help='Random seed for reproducible job sets - optional (default:None)')
 args = parser.parse_args()
 
 # get arguments
@@ -67,6 +69,11 @@ scheduleBias = args.schedule_bias
 jobBias = args.job_bias
 releaseBias = args.release_bias
 method = args.method
+seed = args.seed
+
+if seed is not None:
+    random.seed(seed)
+
 # scheduler bias - GCU Limit
 scheduleBiasVar = int((float(scheduleBias)/100) * maxGCUs)
 
