@@ -53,27 +53,33 @@ Three mechanisms can enforce GCU isolation on NVIDIA:
 | `libsmctrl` TPC masks | CC 3.5 – 8.9, CUDA 6.5 – 12.x | 1 TPC ≈ 2 SMs | Third-party, undocumented API; pre-Green Context |
 | CUDA **Green Contexts** | CUDA 13.1+, CC 7.x+ | 1 SM requested, but aligned to architecture rules | Official, no kernel modifications, recommended for new work |
 
-### Why the paper preferred even GCU counts
+### Why the paper required even GCU counts
 
-Section VI-E of the SRTG paper explains that all experiments used even GCU
-requests for two complementary reasons:
+Section VI-E of the SRTG paper states that all experiments used even GCU
+requests. The cleanest interpretation, given the hardware dispatch targets, is
+that this rule is **primarily a NVIDIA packaging/alignment constraint**, not a
+universal algorithmic requirement:
 
-1. **Bin-packing efficiency** — Even GCU counts tessellate cleanly into a GPU
-   with an even total GCU count, leaving fewer unusable 1-GCU gaps. This is a
-   methodological design choice in the scheduler, independent of vendor.
-2. **NVIDIA hardware alignment** — NVIDIA GPUs expose an even number of SMs
-   (typically powers of two), and even GCU requests map cleanly to SM pairs or
-   TPCs. The paper's persistent-thread-block implementation also used block
-   sizes tuned to fill exactly one GCU, so odd GCU requests would leave a
-   partially occupied GCU.
+1. **NVIDIA hardware alignment** — NVIDIA GPUs expose an even number of SMs
+   (typically powers of two). Green-context partitions must round up to
+   architecture-specific SM multiples (2 SMs on CC 7.x/8.x; 8 SMs on CC 9.0+ by
+   default, or 2 SMs with the `IGNORE_SM_COSCHEDULING` flag). The paper's
+   persistent-thread-block implementation also used block sizes tuned to fill
+   exactly one GCU, so an odd GCU request would leave a partially occupied GCU.
+2. **TPC/group packing** — On many NVIDIA architectures SMs are grouped
+   (e.g., 2 SMs per TPC). Odd GCU counts can straddle group boundaries and
+   complicate mask construction.
 
-Because the paper targets both AMD and NVIDIA, the even-GCU rule gives a
-uniform, tightly packed job model that happens to align with NVIDIA's
-granularity as well.
+On **AMD**, odd GCU counts are technically valid. The current AMD validation
+confirmed that single CU-mask bits work uniformly and that non-contiguous
+masks with the same bit count perform like contiguous masks. Therefore the
+scheduler should remain hardware-agnostic and accept any integer `processor_req`;
+the NVIDIA dispatch bridge is the place to enforce even-GCU alignment if the
+target device requires it.
 
-This is a **paper methodology choice**, not a universal algorithmic requirement.
-On AMD, odd GCU counts are technically valid with the CU-mask API; the current
-AMD validation confirmed single-bit masks work uniformly.
+The SRTG paper's even-GCU claim should be treated as a **valid observation for
+NVIDIA-class hardware partitioning**, not as a simulator-level truth that must
+hold on every GPU architecture.
 
 ## CUDA Green Contexts (recommended path)
 

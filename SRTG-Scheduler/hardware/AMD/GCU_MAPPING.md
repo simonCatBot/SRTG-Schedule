@@ -40,6 +40,14 @@ max_gcu = prop.multiProcessorCount
 1 GCU = 1 HIP multiprocessor unit = 1 bit in the CU mask
 ```
 
+There is **no inherent even-GCU requirement on AMD**. Single-bit masks,
+odd-bit-count masks, and non-contiguous masks all behaved uniformly in
+validation. NVIDIA-style SM-group alignment constraints do not apply here.
+The scheduler core and the AMD bridge should therefore accept any integer
+`processor_req` from 1 to `max_gcu` and map it directly to CU-mask bits. Even
+GCU counts are only a portability convenience for users who also target
+NVIDIA hardware.
+
 ### CU mask
 
 ROCm provides `hipExtStreamCreateWithCUMask` to restrict a HIP stream to a
