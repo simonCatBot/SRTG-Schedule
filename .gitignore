@@ -26,6 +26,11 @@ Thumbs.db
 *.log
 configure.log
 
+# Experiment outputs
+experiments/*.csv
+experiments/*.png
+experiments/*.err
+
 # Python
 __pycache__/
 *.pyc
