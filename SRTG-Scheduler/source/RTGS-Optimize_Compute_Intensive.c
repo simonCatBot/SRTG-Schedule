@@ -215,6 +215,62 @@ static void optimize_ci_update_reservation(
 	}
 }
 
+/* Load all current ALAP reservations into the timeline so that
+ * timeline_earliest_fit sees the true GCU occupancy. */
+static void optimize_ci_load_alap_to_timeline(jobAttributes *jobAttributesList)
+{
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx == NULL)
+	{
+		return;
+	}
+	genericBackupNode *node = GLOBAL_preScheduleList;
+	while (node != NULL)
+	{
+		int job = node->jobNumber;
+		if (job >= 0 && job < MAX_JOBS)
+		{
+			int start = node->data;
+			int end = node->processor_release_time;
+			int processors = node->processors_allocated;
+			if (end > start && processors > 0)
+			{
+				timeline_add_reservation(ctx, start, end - start, processors, job);
+			}
+		}
+		node = node->next;
+	}
+	(void)jobAttributesList;
+}
+
+/* Remove all current ALAP reservations from the timeline.
+ * Call this before returning to the normal scheduler flow. */
+static void optimize_ci_unload_alap_from_timeline(jobAttributes *jobAttributesList)
+{
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx == NULL)
+	{
+		return;
+	}
+	genericBackupNode *node = GLOBAL_preScheduleList;
+	while (node != NULL)
+	{
+		int job = node->jobNumber;
+		if (job >= 0 && job < MAX_JOBS)
+		{
+			int start = node->data;
+			int end = node->processor_release_time;
+			int processors = node->processors_allocated;
+			if (end > start && processors > 0)
+			{
+				timeline_remove_reservation(ctx, start, end - start, processors, job);
+			}
+		}
+		node = node->next;
+	}
+	(void)jobAttributesList;
+}
+
 /* Compute the aggregate processors_available that the normal scheduler will
  * see at target_time (target_time > present_time), assuming no new jobs arrive
  * between present_time and target_time.
@@ -334,6 +390,9 @@ int optimize_compute_intensive(
 	int exec = jobAttributesList[jobNumber].execution_time;
 	int deadline = jobAttributesList[jobNumber].deadline;
 
+	/* Make the timeline reflect all ALAP reservations during the search. */
+	optimize_ci_load_alap_to_timeline(jobAttributesList);
+
 	genericBackupNode *ci_list = GLOBAL_preScheduleList;
 	while (ci_list != NULL)
 	{
@@ -439,6 +498,11 @@ int optimize_compute_intensive(
 			processorsAllocatedList, jobScheduledQueueList,
 			&pa_removed, &ps_removed, &jq_removed);
 	}
+
+	/* Unload ALAP reservations from the timeline before returning.
+	 * The new non-CI job, if scheduled, is an immediate job and stays in the
+	 * timeline via queue_job_execution. */
+	optimize_ci_unload_alap_from_timeline(jobAttributesList);
 
 	PROFILER_STOP(SRTG, optimize_compute_intensive)
 	return processors_available;
