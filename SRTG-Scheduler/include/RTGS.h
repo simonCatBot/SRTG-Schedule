@@ -341,6 +341,14 @@ int ALAP_advanced(jobAttributes *jobAttibutesList, int jobNumber, int present_ti
 int ALAP_improve(jobAttributes *jobAttibutesList, int jobNumber, int present_time, int processors_available,
 				 scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
+//! \brief Mode 5 Optimize Compute Intensive heuristic.
+int optimize_compute_intensive(jobAttributes *jobAttributesList,
+							   int jobNumber,
+							   int present_time,
+							   int processors_available,
+							   scheduledResourceNode **processorsAllocatedList,
+							   scheduledResourceNode **jobScheduledQueueList);
+
 /***************************************************************
 					helper functions
 ****************************************************************/

@@ -13,85 +13,404 @@
  *    to complete execution sooner and allow the scheduler to schedule other
  *    jobs at the end of the smart queue."
  *
- * Design decision (this implementation):
+ * Implementation strategy:
  *   The optimizer is invoked in Mode 5 only after the normal book-keeper and
  *   the AEAP_ALAP_improve back-filler have failed to schedule a
  *   non-compute-intensive job.
  *
- *   It attempts to create room for the new job by moving one or more existing
- *   compute-intensive (ALAP) reservations earlier in time. A reservation can be
+ *   It attempts to create room for the new job by moving one existing
+ *   compute-intensive (ALAP) reservation earlier in time. A reservation can be
  *   moved earlier only if:
  *     1. it still meets its own deadline (new_start + exec_time <= deadline),
  *     2. it does not start before present_time,
  *     3. enough GCUs are continuously available for its full execution time,
  *        taking into account currently running jobs and reservations that are
  *        NOT being moved,
- *     4. the move actually helps the new job fit.
+ *     4. the move creates a feasible slot for the new non-CI job.
  *
- *   Because the current scheduler uses an aggregate GCU counter, this first
- *   implementation uses a conservative per-reservation check: it only moves
- *   a reservation to the earliest time at which the required number of GCUs
- *   is free for the whole duration, based on the current reservation list.
- *   This is intentionally simpler than a full integer-linear-programming
- *   compaction, but still captures the paper's intent.
+ *   The SchedulerContext timeline is the source of truth for GCU occupancy.
+ *   Because the existing scheduler does not keep future ALAP reservations in
+ *   the timeline, the optimizer first loads all ALAP reservations into the
+ *   timeline, performs the compaction search, and then unloads the ALAP
+ *   reservations before returning. The new non-CI job, if scheduled, remains
+ *   in the timeline because it is an immediate/AEAP job.
  *
- *   After a successful move, the function re-runs the standard AEAP/ALAP
- *   back-filler for the new job.
+ *   This first implementation only exploits the gap created *before* the moved
+ *   CI reservation (the new job runs immediately at present_time). A more
+ *   aggressive version could also schedule the new job in the gap created
+ *   *after* the moved CI reservation (because it now finishes earlier).
  */
 
 #include "RTGS.h"
-#include <limits.h>
 
 /*
- * Forward declarations for internal helpers.
+ * Internal helpers
  */
+
+/* Delete the node with the given jobNumber from a scheduledResourceNode list.
+ * Only the first matching node is removed. Returns the new head.
+ * The caller must free the removed node.
+ */
+static scheduledResourceNode *delete_job_from_scheduled_list(
+	scheduledResourceNode *head,
+	int jobNumber,
+	scheduledResourceNode **removed_out)
+{
+	scheduledResourceNode *temp = head;
+	scheduledResourceNode *prev = NULL;
+
+	*removed_out = NULL;
+	while (temp != NULL)
+	{
+		if (temp->jobNumber == jobNumber)
+		{
+			if (prev == NULL)
+			{
+				head = temp->next;
+			}
+			else
+			{
+				prev->next = temp->next;
+			}
+			temp->next = NULL;
+			*removed_out = temp;
+			return head;
+		}
+		prev = temp;
+		temp = temp->next;
+	}
+	return head;
+}
+
+/* Delete the node with the given jobNumber from the generic pre-scheduled list.
+ * Only the first matching node is removed. Returns the new head.
+ * The caller must free the removed node.
+ */
+static genericBackupNode *delete_job_from_pre_schedule_list(
+	genericBackupNode *head,
+	int jobNumber,
+	genericBackupNode **removed_out)
+{
+	genericBackupNode *temp = head;
+	genericBackupNode *prev = NULL;
+
+	*removed_out = NULL;
+	while (temp != NULL)
+	{
+		if (temp->jobNumber == jobNumber)
+		{
+			if (prev == NULL)
+			{
+				head = temp->next;
+			}
+			else
+			{
+				prev->next = temp->next;
+			}
+			temp->next = NULL;
+			*removed_out = temp;
+			return head;
+		}
+		prev = temp;
+		temp = temp->next;
+	}
+	return head;
+}
 
 /* Update an existing ALAP reservation to a new start time.
  * This mutates the GLOBAL_preScheduleList entry, the matching
  * processorsAllocatedList entry, the matching jobScheduledQueueList entry,
- * and the SchedulerContext timeline if present. */
+ * and the SchedulerContext timeline if present.
+ *
+ * The removed_out parameters must point to the previously extracted nodes
+ * for the CI job (so we can re-insert them), or NULL if the caller has not
+ * extracted them yet. This function handles extraction when NULL is passed.
+ */
 static void optimize_ci_update_reservation(
 	jobAttributes *jobAttributesList,
-	int jobNumber,
-	int old_start,
+	int ciJobNumber,
 	int new_start,
 	scheduledResourceNode **processorsAllocatedList,
-	scheduledResourceNode **jobScheduledQueueList);
+	scheduledResourceNode **jobScheduledQueueList,
+	scheduledResourceNode **pa_removed,
+	genericBackupNode **ps_removed,
+	scheduledResourceNode **jq_removed)
+{
+	int exec = jobAttributesList[ciJobNumber].execution_time;
+	int processors = jobAttributesList[ciJobNumber].processor_req;
+	int old_start = jobAttributesList[ciJobNumber].scheduled_execution;
+	int old_end = jobAttributesList[ciJobNumber].completion_time;
+	int new_end = new_start + exec;
 
-/* Compute the earliest feasible start time for an existing ALAP reservation.
- * Returns -1 if no earlier feasible start exists. */
-static int optimize_ci_earliest_start(
-	jobAttributes *jobAttributesList,
-	int jobNumber,
-	int present_time,
-	scheduledResourceNode *processorsAllocatedList);
+	SchedulerContext *ctx = SchedulerContext_current();
 
-/* Try to compact compute-intensive reservations so that the new
- * non-compute-intensive job can be scheduled. Returns processors_available
- * (unchanged in aggregate, but reservations may have moved). */
-static int optimize_compute_intensive(
+	if (ctx != NULL && old_start >= 0 && old_end > old_start)
+	{
+		timeline_remove_reservation(ctx, old_start, old_end - old_start, processors, ciJobNumber);
+	}
+
+	/* Update job attributes */
+	jobAttributesList[ciJobNumber].scheduled_execution = new_start;
+	jobAttributesList[ciJobNumber].completion_time = new_end;
+
+	/* Update pre-scheduled list (sorted by start time) */
+	if (*ps_removed == NULL)
+	{
+		GLOBAL_preScheduleList = delete_job_from_pre_schedule_list(GLOBAL_preScheduleList, ciJobNumber, ps_removed);
+	}
+	if (*ps_removed != NULL)
+	{
+		free(*ps_removed);
+		*ps_removed = NULL;
+		GLOBAL_preScheduleList = insert_preScheduledJob_list(GLOBAL_preScheduleList, new_start, new_end, processors, ciJobNumber);
+	}
+
+	/* Update processorsAllocatedList (sorted by completion time).
+	 * Note: ALAP jobs are normally not added to this list until dispatch, but
+	 * the helper is written defensively in case that changes. */
+	if (*pa_removed == NULL)
+	{
+		*processorsAllocatedList = delete_job_from_scheduled_list(*processorsAllocatedList, ciJobNumber, pa_removed);
+	}
+	if (*pa_removed != NULL)
+	{
+		int schedule_method = (*pa_removed)->schedule_method;
+		free(*pa_removed);
+		*pa_removed = NULL;
+		*processorsAllocatedList = ascending_insert(*processorsAllocatedList, new_end, new_end,
+			processors, ciJobNumber, schedule_method);
+	}
+
+	/* Update jobScheduledQueueList (sorted by start time) */
+	if (*jq_removed == NULL)
+	{
+		*jobScheduledQueueList = delete_job_from_scheduled_list(*jobScheduledQueueList, ciJobNumber, jq_removed);
+	}
+	if (*jq_removed != NULL)
+	{
+		int schedule_method = (*jq_removed)->schedule_method;
+		free(*jq_removed);
+		*jq_removed = NULL;
+		*jobScheduledQueueList = ascending_insert(*jobScheduledQueueList, new_start, new_end,
+			processors, ciJobNumber, schedule_method);
+	}
+
+	if (ctx != NULL && new_end > new_start)
+	{
+		timeline_add_reservation(ctx, new_start, new_end - new_start, processors, ciJobNumber);
+	}
+
+	if (GLOBAL_RTGS_DEBUG_MSG > 1)
+	{
+		printf("Optimize CI: Moved CI Job-%d from [%d,%d] to [%d,%d]\n",
+			ciJobNumber, old_start, old_end, new_start, new_end);
+	}
+}
+
+/* Load all current ALAP reservations into the timeline so that
+ * timeline_earliest_fit sees the true GCU occupancy. */
+static void optimize_ci_load_alap_to_timeline(jobAttributes *jobAttributesList)
+{
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx == NULL)
+	{
+		return;
+	}
+	genericBackupNode *node = GLOBAL_preScheduleList;
+	while (node != NULL)
+	{
+		int job = node->jobNumber;
+		if (job >= 0 && job < MAX_JOBS)
+		{
+			int start = node->data;
+			int end = node->processor_release_time;
+			int processors = node->processors_allocated;
+			if (end > start && processors > 0)
+			{
+				timeline_add_reservation(ctx, start, end - start, processors, job);
+			}
+		}
+		node = node->next;
+	}
+	(void)jobAttributesList;
+}
+
+/* Remove all current ALAP reservations from the timeline.
+ * Call this before returning to the normal scheduler flow. */
+static void optimize_ci_unload_alap_from_timeline(jobAttributes *jobAttributesList)
+{
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx == NULL)
+	{
+		return;
+	}
+	genericBackupNode *node = GLOBAL_preScheduleList;
+	while (node != NULL)
+	{
+		int job = node->jobNumber;
+		if (job >= 0 && job < MAX_JOBS)
+		{
+			int start = node->data;
+			int end = node->processor_release_time;
+			int processors = node->processors_allocated;
+			if (end > start && processors > 0)
+			{
+				timeline_remove_reservation(ctx, start, end - start, processors, job);
+			}
+		}
+		node = node->next;
+	}
+	(void)jobAttributesList;
+}
+
+/*
+ * Main entry point for the Mode 5 Optimize Compute Intensive heuristic.
+ */
+int optimize_compute_intensive(
 	jobAttributes *jobAttributesList,
 	int jobNumber,
 	int present_time,
 	int processors_available,
 	scheduledResourceNode **processorsAllocatedList,
-	scheduledResourceNode **jobScheduledQueueList);
+	scheduledResourceNode **jobScheduledQueueList)
+{
+	PROFILER_START(SRTG, optimize_compute_intensive)
 
-/*
- * Implementation notes:
- *   - GLOBAL_preScheduleList is a genericBackupNode list sorted by
- *     job_release_time (field `data`). Each node represents one ALAP
- *     reservation: start=`data`, end=`processor_release_time`,
- *     GCUs=`processors_allocated`, job=`jobNumber`.
- *   - processorsAllocatedList is a scheduledResourceNode list sorted by
- *     processor_release_time. It contains one node per scheduled job,
- *     including immediate/AEAP jobs and queued ALAP jobs.
- *   - jobScheduledQueueList is a scheduledResourceNode list sorted by
- *     job_release_time. It contains one node per queued future dispatch.
- *   - For each reservation we move, we must keep these three structures
- *     consistent. The SchedulerContext timeline must also be updated if it
- *     exists.
- *
- * TODO: implement the helpers above and integrate optimize_compute_intensive
- * into RTGS_mode_5 after AEAP_ALAP_improve fails.
- */
+	/* Only run for jobs that are still eligible and non-compute-intensive. */
+	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
+	{
+		PROFILER_STOP(SRTG, optimize_compute_intensive)
+		return processors_available;
+	}
+
+	int delay_limit = GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT;
+	if (jobAttributesList[jobNumber].processor_req >= delay_limit)
+	{
+		/* Compute-intensive jobs are handled by the normal ALAP path. */
+		PROFILER_STOP(SRTG, optimize_compute_intensive)
+		return processors_available;
+	}
+
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx == NULL || GLOBAL_preScheduleList == NULL)
+	{
+		PROFILER_STOP(SRTG, optimize_compute_intensive)
+		return processors_available;
+	}
+
+	int req = jobAttributesList[jobNumber].processor_req;
+	int exec = jobAttributesList[jobNumber].execution_time;
+	int deadline = jobAttributesList[jobNumber].deadline;
+
+	/* Make the timeline reflect all ALAP reservations during the search. */
+	optimize_ci_load_alap_to_timeline(jobAttributesList);
+
+	int success = 0;
+
+	genericBackupNode *ci_list = GLOBAL_preScheduleList;
+	while (ci_list != NULL)
+	{
+		int ci_job = ci_list->jobNumber;
+		ci_list = ci_list->next;
+
+		if (ci_job < 0 || ci_job >= MAX_JOBS)
+		{
+			continue;
+		}
+		if (jobAttributesList[ci_job].processor_req < delay_limit)
+		{
+			/* Only move compute-intensive reservations. */
+			continue;
+		}
+
+		int ci_exec = jobAttributesList[ci_job].execution_time;
+		int ci_processors = jobAttributesList[ci_job].processor_req;
+		int ci_old_start = jobAttributesList[ci_job].scheduled_execution;
+		int ci_old_end = jobAttributesList[ci_job].completion_time;
+
+		if (ci_old_start < 0 || ci_old_end <= ci_old_start)
+		{
+			continue;
+		}
+
+		/* Remove the CI reservation from the timeline and linked lists. */
+		scheduledResourceNode *pa_removed = NULL;
+		genericBackupNode *ps_removed = NULL;
+		scheduledResourceNode *jq_removed = NULL;
+
+		GLOBAL_preScheduleList = delete_job_from_pre_schedule_list(GLOBAL_preScheduleList, ci_job, &ps_removed);
+		*processorsAllocatedList = delete_job_from_scheduled_list(*processorsAllocatedList, ci_job, &pa_removed);
+		*jobScheduledQueueList = delete_job_from_scheduled_list(*jobScheduledQueueList, ci_job, &jq_removed);
+
+		if (ctx != NULL)
+		{
+			timeline_remove_reservation(ctx, ci_old_start, ci_old_end - ci_old_start, ci_processors, ci_job);
+		}
+
+		/* Find the earliest feasible start for the CI job now that it is out. */
+		int ci_new_start = timeline_earliest_fit(ctx, present_time,
+			jobAttributesList[ci_job].deadline, ci_exec, ci_processors);
+
+		if (ci_new_start < 0 || ci_new_start >= ci_old_start)
+		{
+			/* Cannot move earlier. Restore and continue. */
+			optimize_ci_update_reservation(jobAttributesList, ci_job, ci_old_start,
+				processorsAllocatedList, jobScheduledQueueList,
+				&pa_removed, &ps_removed, &jq_removed);
+			continue;
+		}
+
+		/* Tentatively place the CI job at the earlier start. */
+		optimize_ci_update_reservation(jobAttributesList, ci_job, ci_new_start,
+			processorsAllocatedList, jobScheduledQueueList,
+			&pa_removed, &ps_removed, &jq_removed);
+
+		/* Check if the new non-CI job fits immediately before the moved CI job. */
+		int can_start = present_time;
+		int can_end = can_start + exec;
+		int fits_before = (req <= processors_available) &&
+		                  (can_end <= deadline) &&
+		                  (can_end <= ci_new_start);
+
+		if (fits_before)
+		{
+			/* Commit: schedule the new job immediately. */
+			int was_cpu = (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU);
+			if (was_cpu)
+			{
+				GLOBAL_CPU_JOBS--;
+			}
+			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
+			jobAttributesList[jobNumber].scheduled_execution = can_start;
+			jobAttributesList[jobNumber].completion_time = can_end;
+			jobAttributesList[jobNumber].rescheduled_execution = -1;
+			GLOBAL_GPU_JOBS++;
+
+			queue_job_execution(req, can_end, present_time,
+				RTGS_SCHEDULE_METHOD_IMMEDIATE, jobNumber, processorsAllocatedList);
+
+			if (GLOBAL_RTGS_DEBUG_MSG > 1)
+			{
+				printf("Optimize CI: New Job-%d scheduled immediately at [%d,%d]\n",
+					jobNumber, can_start, can_end);
+			}
+
+			success = 1;
+			processors_available = processors_available - req;
+			break;
+		}
+
+		/* Does not help. Restore the CI reservation to its original position. */
+		optimize_ci_update_reservation(jobAttributesList, ci_job, ci_old_start,
+			processorsAllocatedList, jobScheduledQueueList,
+			&pa_removed, &ps_removed, &jq_removed);
+	}
+
+	/* Unload ALAP reservations from the timeline before returning.
+	 * The new non-CI job, if scheduled, is an immediate job and stays in the
+	 * timeline via queue_job_execution. */
+	optimize_ci_unload_alap_from_timeline(jobAttributesList);
+
+	PROFILER_STOP(SRTG, optimize_compute_intensive)
+	return processors_available;
+}
