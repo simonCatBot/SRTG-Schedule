@@ -68,6 +68,8 @@ The generation of accurate WCET for aperiodic soft real-time jobs on GPU using c
 
 To obtain a tighter statistical execution-time estimate we do not use the mean. Instead we use a value two standard deviations above the mean. Because the jobs have a normal distribution with low standard deviation, choosing a value two standard deviations above the mean covers a very high percentage of outliers, giving a more accurate bound on execution time. With this premise, we can safely estimate execution time for a job with any fixed number of GCUs allocated to it, and ensure that a job meets its deadline by allocating the job its appropriate share of GCUs.
 
+**Hardware-specific profiling is required.** Execution time on a fixed GCU count depends on the target GPU architecture, memory bandwidth, cache hierarchy, and whether the device is an APU or a discrete GPU. The scheduler itself is hardware-agnostic and takes profiled execution times as inputs; the a-priori profiling harness that produces the mean+2σ tables is a separate, device-specific component.
+
 #### Job Preemption
 
 Once the GPU scheduler accepts a job, the job will not be preempted or sent back to the CPU scheduler, thus eliminating the concern about non-preemptivity.
@@ -124,10 +126,10 @@ Our scheduling framework resides on a CPU core and dispatches kernels to the GPU
 
 ### Implementation Status
 
-The current repository contains the **scheduler/simulator** core. The scheduler takes job attributes (arrival time, deadline, GCU requirement, execution time) as inputs and produces a schedule. The following components are defined by the paper but are intended to be supplied by separate runtime or tooling layers in future releases:
+The current repository contains the **scheduler/simulator** core. The scheduler takes job attributes (arrival time, deadline, GCU requirement, **profiled execution time**) as inputs and produces a schedule. The following components are defined by the paper but are intended to be supplied by separate runtime or tooling layers in future releases:
 
+* **A-priori profiling harness** — automated collection of mean + 2σ execution-time estimates for each job at each candidate GCU count **on the target device**. This is device-specific; execution time depends on GPU architecture, memory bandwidth, cache hierarchy, and APU vs dGPU memory model, so it cannot be generalized across devices.
 * **Live GPU dispatch bridge** — translation of scheduler GCU decisions into actual kernel launches and data transfers on a physical GPU.
-* **A-priori profiling harness** — automated collection of mean + 2σ execution-time estimates for each job at each candidate GCU count.
 * **CPU scheduler integration** — the scheduler returns rejected jobs to the CPU; a full CPU scheduler is outside the current scope.
 
 Issue #37 tracks the longer-term algorithmic and runtime gaps, including:
