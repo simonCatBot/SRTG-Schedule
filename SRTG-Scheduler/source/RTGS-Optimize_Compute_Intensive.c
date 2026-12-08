@@ -48,8 +48,8 @@
  */
 
 /* Delete the node with the given jobNumber from a scheduledResourceNode list.
- * Only the first matching node is removed. Returns the new head.
- * The caller must free the removed node.
+ * The list may contain job_next chains for jobs that share the same key.
+ * Returns the new head. The caller must free the removed node.
  */
 static scheduledResourceNode *delete_job_from_scheduled_list(
 	scheduledResourceNode *head,
@@ -76,6 +76,24 @@ static scheduledResourceNode *delete_job_from_scheduled_list(
 			*removed_out = temp;
 			return head;
 		}
+
+		/* Search the job_next chain attached to this time node. */
+		scheduledResourceNode *jprev = temp;
+		scheduledResourceNode *jcur = temp->job_next;
+		while (jcur != NULL)
+		{
+			if (jcur->jobNumber == jobNumber)
+			{
+				jprev->job_next = jcur->job_next;
+				jcur->job_next = NULL;
+				jcur->next = NULL;
+				*removed_out = jcur;
+				return head;
+			}
+			jprev = jcur;
+			jcur = jcur->job_next;
+		}
+
 		prev = temp;
 		temp = temp->next;
 	}
@@ -165,9 +183,12 @@ static void optimize_ci_update_reservation(
 		GLOBAL_preScheduleList = insert_preScheduledJob_list(GLOBAL_preScheduleList, new_start, new_end, processors, ciJobNumber);
 	}
 
+
 	/* Update processorsAllocatedList (sorted by completion time).
-	 * Note: ALAP jobs are normally not added to this list until dispatch, but
-	 * the helper is written defensively in case that changes. */
+	 * ALAP jobs are not added to this list until dispatch. If the job was
+	 * already dispatched and present in the list, move it. Otherwise leave the
+	 * list untouched: adding a future ALAP job here would corrupt the
+	 * aggregate processors_available counter. */
 	if (*pa_removed == NULL)
 	{
 		*processorsAllocatedList = delete_job_from_scheduled_list(*processorsAllocatedList, ciJobNumber, pa_removed);
@@ -205,6 +226,23 @@ static void optimize_ci_update_reservation(
 		printf("Optimize CI: Moved CI Job-%d from [%d,%d] to [%d,%d]\n",
 			ciJobNumber, old_start, old_end, new_start, new_end);
 	}
+}
+
+
+/* Find the earliest job release time strictly greater than present_time.
+ * This is the next moment at which new jobs may arrive and compete for GCUs.
+ * Returns MAX_RUN_TIME if no future releases are known. */
+static int optimize_ci_next_release_time(jobAttributes *jobAttributesList, int present_time)
+{
+	int next = MAX_RUN_TIME;
+	for (int i = 0; i < MAX_JOBS; i++)
+	{
+		if (jobAttributesList[i].release_time > present_time && jobAttributesList[i].release_time < next)
+		{
+			next = jobAttributesList[i].release_time;
+		}
+	}
+	return next;
 }
 
 /* Load all current ALAP reservations into the timeline so that
@@ -347,9 +385,18 @@ int optimize_compute_intensive(
 			timeline_remove_reservation(ctx, ci_old_start, ci_old_end - ci_old_start, ci_processors, ci_job);
 		}
 
+
 		/* Find the earliest feasible start for the CI job now that it is out. */
+		int next_release = optimize_ci_next_release_time(jobAttributesList, present_time);
+		int ci_latest_safe_start = jobAttributesList[ci_job].deadline - ci_exec;
+		if (next_release < ci_latest_safe_start)
+		{
+			/* Do not place the reservation so late that a future arrival could
+			 * preempt it before dispatch; keep it before the next release. */
+			ci_latest_safe_start = next_release;
+		}
 		int ci_new_start = timeline_earliest_fit(ctx, present_time,
-			jobAttributesList[ci_job].deadline, ci_exec, ci_processors);
+			ci_latest_safe_start + ci_exec, ci_exec, ci_processors);
 
 		if (ci_new_start < 0 || ci_new_start >= ci_old_start)
 		{
