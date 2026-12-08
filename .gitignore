@@ -31,6 +31,14 @@ experiments/*.csv
 experiments/*.png
 experiments/*.err
 
+# AMD hardware validation build artifacts
+SRTG-Scheduler/hardware/AMD/validation/cu_mask_test
+SRTG-Scheduler/hardware/AMD/validation/cu_mask_simple
+SRTG-Scheduler/hardware/AMD/validation/wcet_validation
+SRTG-Scheduler/hardware/AMD/validation/job_profiler
+SRTG-Scheduler/hardware/AMD/validation/concurrent_test
+SRTG-Scheduler/hardware/AMD/validation/*.txt
+
 # Python
 __pycache__/
 *.pyc
