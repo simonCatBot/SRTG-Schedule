@@ -103,8 +103,8 @@ int Dispatch_queued_kernels
 							return RTGS_FAILURE;
 						}
 						processors_available = processors_available - processorsAllocatedALAP;
-						queue_job_execution(processorsAllocatedALAP, t1->processor_release_time, present_time,
-							t1->schedule_method, t1->jobNumber, processorsAllocatedList);
+						*processorsAllocatedList = ascending_insert(*processorsAllocatedList, t1->processor_release_time, t1->processor_release_time,
+										processorsAllocatedALAP, t1->jobNumber, t1->schedule_method);
 
 						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
 							printf("Dispatch Queued Jobs -- Present Time:%d Dispatched RTGS_SCHEDULE_METHOD_ALAP Job-%d ProcAlloc:%d for GPU EXECUTION\n",
@@ -139,8 +139,8 @@ int Dispatch_queued_kernels
 						}
 
 						processors_available = processors_available - processorsAllocatedAEAP_ADV;
-						queue_job_execution(processorsAllocatedAEAP_ADV, t1->processor_release_time, present_time,
-							t1->schedule_method, t1->jobNumber, processorsAllocatedList);
+						*processorsAllocatedList = ascending_insert(*processorsAllocatedList, t1->processor_release_time, t1->processor_release_time,
+										processorsAllocatedAEAP_ADV, t1->jobNumber, t1->schedule_method);
 
 						if (GLOBAL_RTGS_DEBUG_MSG > 2) {
 							printf("Dispatch Queued Jobs -- Present Time:%d Dispatched RTGS_SCHEDULE_METHOD_AEAP_ADVANCED Job-%d ProcAlloc:%d for GPU EXECUTION\n",
@@ -189,8 +189,8 @@ int Dispatch_queued_kernels
 						return RTGS_FAILURE;
 					}
 					processors_available = processors_available - processorsAllocatedALAP;
-					queue_job_execution(processorsAllocatedALAP, localJobScheduledQueueList->processor_release_time, present_time,
-						localJobScheduledQueueList->schedule_method, localJobScheduledQueueList->jobNumber, processorsAllocatedList);
+					*processorsAllocatedList = ascending_insert(*processorsAllocatedList, localJobScheduledQueueList->processor_release_time, localJobScheduledQueueList->processor_release_time,
+										processorsAllocatedALAP, localJobScheduledQueueList->jobNumber, localJobScheduledQueueList->schedule_method);
 
 					if (GLOBAL_RTGS_DEBUG_MSG > 2) {
 						printf("Dispatch Queued Jobs -- Present Time:%d Dispatched RTGS_SCHEDULE_METHOD_ALAP Job-%d ProcAlloc:%d for GPU EXECUTION\n",
@@ -223,8 +223,8 @@ int Dispatch_queued_kernels
 						return RTGS_FAILURE;
 					}
 					processors_available = processors_available - processorsAllocatedAEAP_ADV;
-					queue_job_execution(processorsAllocatedAEAP_ADV, localJobScheduledQueueList->processor_release_time, present_time,
-						localJobScheduledQueueList->schedule_method, localJobScheduledQueueList->jobNumber, processorsAllocatedList);
+					*processorsAllocatedList = ascending_insert(*processorsAllocatedList, localJobScheduledQueueList->processor_release_time, localJobScheduledQueueList->processor_release_time,
+										processorsAllocatedAEAP_ADV, localJobScheduledQueueList->jobNumber, localJobScheduledQueueList->schedule_method);
 
 					if (GLOBAL_RTGS_DEBUG_MSG > 2) {
 						printf("Dispatch Queued Jobs -- Present Time:%d Dispatched RTGS_SCHEDULE_METHOD_AEAP_ADVANCED Job-%d ProcAlloc:%d for GPU EXECUTION\n",

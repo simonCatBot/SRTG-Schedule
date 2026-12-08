@@ -67,6 +67,16 @@ void job_queue_handler
 		printf("job_queue_handler ERROR NOT IMPLEMENTED\n");
 	}
 
+	/* Keep the per-tick timeline authoritative: future queued reservations are
+	 * visible from the moment they are scheduled, not only at dispatch. */
+	SchedulerContext *ctx = SchedulerContext_current();
+	if (ctx != NULL) {
+		int duration = processor_release_time - job_release_time;
+		if (duration > 0) {
+			timeline_add_reservation(ctx, job_release_time, duration, processorReleased, jobNumber);
+		}
+	}
+
 	if (GLOBAL_RTGS_DEBUG_MSG > 1) {
 		print_preScheduledJob_list(*jobScheduledQueueList);
 		if(GLOBAL_preScheduleList != NULL)
