@@ -1064,6 +1064,19 @@ scheduledResourceNode *position_insert(scheduledResourceNode *head, scheduledRes
 	return head;
 }
 
+// Helper to free the job_next chain for a scheduledResourceNode
+static void free_scheduled_resource_job_next_chain(scheduledResourceNode *node)
+{
+	scheduledResourceNode *temp_next = node->job_next;
+	node->job_next = NULL; // Detach chain before freeing
+	while (temp_next != NULL)
+	{
+		scheduledResourceNode *to_free = temp_next;
+		temp_next = temp_next->job_next;
+		free(to_free);
+	}
+}
+
 //Delete a node from the jobBackupList
 scheduledResourceNode *position_delete(scheduledResourceNode *head, int p)
 {
@@ -1083,6 +1096,8 @@ scheduledResourceNode *position_delete(scheduledResourceNode *head, int p)
 
 	if (p == 1)
 	{
+		// FIX: Free job_next chain before freeing the head node
+		free_scheduled_resource_job_next_chain(temp);
 		head = temp->next;
 		free(temp);
 		return head;
@@ -1093,6 +1108,10 @@ scheduledResourceNode *position_delete(scheduledResourceNode *head, int p)
 		if (count == (p - 1))
 		{
 			temp1 = temp->next;
+			
+			// FIX: Free job_next chain before freeing temp1
+			free_scheduled_resource_job_next_chain(temp1);
+
 			temp->next = temp1->next;
 
 			free(temp1);
