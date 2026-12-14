@@ -43,7 +43,6 @@ int Retrieve_processors
 				{
 					if (GLOBAL_RTGS_DEBUG_MSG > 2) { printf("Retrieve Processors -- Job-%d data sent back\n", t1->jobNumber); }
 					t2 = t1->job_next;
-					free(t1);
 					t1 = t2;
 				}
 			}
@@ -157,7 +156,6 @@ int Dispatch_queued_kernels
 						printf("Dispatch Queued Jobs -- ERROR NOT IMPLEMENTED");
 						return RTGS_ERROR_NOT_IMPLEMENTED;
 					}
-					free(t1);
 					t1 = t2;
 				}
 			}
