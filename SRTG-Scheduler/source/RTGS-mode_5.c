@@ -15,6 +15,29 @@ static void mode_5_decrement_cpu_job_count(jobAttributes *jobAttributesList, int
 	}
 }
 
+static const RTGS_ModeDispatch mode_5_dispatch = {
+	.alap = ALAP,
+	.alap_advanced = ALAP_advanced,
+	.aeap = AEAP,
+	.aeap_advanced = AEAP_advanced,
+	.processors_unavailable = Processors_unavailable,
+	.improver = ALAP_improve,
+	.fallback_policy = RTGS_FALLBACK_DEFAULT,
+	.label = "Mode-5 Book Keeper"
+};
+
+static int Mode_5_book_keeper(
+	jobAttributes *jobAttributesList,
+	int jobNumber,
+	int processorsAvailable,
+	int presentTime,
+	scheduledResourceNode **processorsAllocatedList,
+	scheduledResourceNode **jobScheduledQueueList)
+{
+	return RTGS_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+							processorsAllocatedList, jobScheduledQueueList, &mode_5_dispatch);
+}
+
 /***********************************************************************************************************
 MODE 5 Enhanced Method FUNCTIONS
 **********************************************************************************************************/
@@ -38,7 +61,7 @@ static int mode_5_enhanced_method(
 		jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 		jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 		jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
-		processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+		processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 												 processorsAllocatedList, jobScheduledQueueList);
 		if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
 		{
@@ -52,7 +75,7 @@ static int mode_5_enhanced_method(
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
-			processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+			processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 													 processorsAllocatedList, jobScheduledQueueList);
 			if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
 			{
@@ -74,7 +97,7 @@ static int mode_5_enhanced_method(
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_h;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_h;
 			jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
-			processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+			processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 													 processorsAllocatedList, jobScheduledQueueList);
 			if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
 			{
@@ -88,7 +111,7 @@ static int mode_5_enhanced_method(
 				jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 				jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
 				jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
-				processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+				processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 														 processorsAllocatedList, jobScheduledQueueList);
 				if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
 				{
@@ -102,7 +125,7 @@ static int mode_5_enhanced_method(
 					jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 					jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
 					jobAttributesList[jobNumber].latest_schedulable_time = jobAttributesList[jobNumber].deadline - jobAttributesList[jobNumber].execution_time;
-					processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+					processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 															 processorsAllocatedList, jobScheduledQueueList);
 					if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_GPU)
 					{
@@ -207,7 +230,7 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 				jobAttributesList[jobNumber].release_time = presentTime;
 				// handling the released jobAttributesList by the book-keeper
 				int64_t start_t = RTGS_GetClockCounter();
-				processorsAvailable = Kernel_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+				processorsAvailable = Mode_5_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
 														 &processorsAllocatedList, &jobScheduledQueueList);
 				int64_t end_t = RTGS_GetClockCounter();
 				int64_t freq = RTGS_GetClockFrequency();
@@ -251,7 +274,7 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 				{
 					// handling the released jobAttributesList by the book-keeper
 					int64_t start_t = RTGS_GetClockCounter();
-					processorsAvailable = Kernel_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
+					processorsAvailable = Mode_5_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
 					int64_t end_t = RTGS_GetClockCounter();
 					int64_t freq = RTGS_GetClockFrequency();
 					float factor = 1000.0f / (float)freq; // to convert clock counter to ms
@@ -274,7 +297,7 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
 					}
 					start_t = RTGS_GetClockCounter();
-					processorsAvailable = Kernel_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
+					processorsAvailable = Mode_5_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
 					end_t = RTGS_GetClockCounter();
 					SchedulerOverhead = (float)((end_t - start_t) * factor);
 					jobAttributesList[k2].schedule_overhead = SchedulerOverhead;
@@ -299,7 +322,7 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 				{
 					// handling the released jobAttributesList by the book-keeper
 					int64_t start_t = RTGS_GetClockCounter();
-					processorsAvailable = Kernel_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
+					processorsAvailable = Mode_5_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
 					int64_t end_t = RTGS_GetClockCounter();
 					int64_t freq = RTGS_GetClockFrequency();
 					float factor = 1000.0f / (float)freq; // to convert clock counter to ms
@@ -322,7 +345,7 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
 					}
 					start_t = RTGS_GetClockCounter();
-					processorsAvailable = Kernel_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
+					processorsAvailable = Mode_5_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
 					end_t = RTGS_GetClockCounter();
 					SchedulerOverhead = (float)((end_t - start_t) * factor);
 					jobAttributesList[k1].schedule_overhead = SchedulerOverhead;
