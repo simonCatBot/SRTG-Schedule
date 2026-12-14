@@ -380,6 +380,10 @@ void RTGS_Cleanup(void);
 
 //! \brief Safely decrement GLOBAL_CPU_JOBS if the job is currently marked CPU.
 void RTGS_DecrementCpuJobCount(jobAttributes *jobAttributesList, int jobNumber);
+//! \brief Mark an unscheduled job as CPU and increment GLOBAL_CPU_JOBS if needed.
+//!        Used as a safety net after AEAP/ALAP paths that may leave the job
+//!        in RTGS_HARDWARE_UNKNOWN when no reservations are available.
+void RTGS_FinalizeCpuJob(jobAttributes *jobAttributesList, int jobNumber, const char *label);
 
 //! \brief Get the current scheduler context.
 SchedulerContext *SchedulerContext_current(void);

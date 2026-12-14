@@ -169,6 +169,15 @@ add_test(
     WORKING_DIRECTORY "${TEST_DIR}"
 )
 
+# Regression test for jobs requesting more GCUs than the scheduler has.
+add_test(
+    NAME over_request_regression
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/test_over_request.py"
+            --exe "${SCHEDULER_EXE}"
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+
 # Phase 4: CLI argument tests to cover entry-point error/help/hardware paths.
 add_test(
     NAME cli_args

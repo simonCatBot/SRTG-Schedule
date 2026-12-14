@@ -27,7 +27,7 @@ int AEAP_ALAP_improve
 	if (GLOBAL_preScheduleList == NULL && (jobScheduledQueueList == NULL || *jobScheduledQueueList == NULL))
 	{
 		if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
-			jobAttributesList[jobNumber].schedule_hardware = 2;
+			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
 			jobAttributesList[jobNumber].completion_time = -1;
 			jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -71,7 +71,7 @@ int AEAP_ALAP_improve
 		int schedule_method = RTGS_SCHEDULE_METHOD_AEAP;
 
 		int wasCpu = (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU);
-		jobAttributesList[jobNumber].schedule_hardware = 1;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].scheduled_execution = gap_start;
 		jobAttributesList[jobNumber].completion_time = processor_release_time;
@@ -94,7 +94,7 @@ int AEAP_ALAP_improve
 
 	// No safe gap fits; reject to CPU.
 	if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU) {
-		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].completion_time = -1;
 		jobAttributesList[jobNumber].scheduled_execution = -1;

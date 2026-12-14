@@ -674,7 +674,7 @@ static int mode_3_enhanced_method(
 			deadlineFlexibility = deadlineFlexibility / 100; // percentage value
 			int deadlineExtended = ceil((float)((jobAttributesList[jobNumber].deadline - presentTime) * deadlineFlexibility));
 			jobAttributesList[jobNumber].deadline = jobAttributesList[jobNumber].deadline + deadlineExtended;
-			// schedule with high processor option with deadline flexibilty
+			// schedule with high processor option with deadline flexibility
 			RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 			jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_h;
 			jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_h;
@@ -688,7 +688,7 @@ static int mode_3_enhanced_method(
 			}
 			else if (jobAttributesList[jobNumber].processor_req_m > 0)
 			{
-				// schedule with medium processor option with deadline flexibilty
+				// schedule with medium processor option with deadline flexibility
 				RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 				jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_m;
 				jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_m;
@@ -702,7 +702,7 @@ static int mode_3_enhanced_method(
 				}
 				else if (jobAttributesList[jobNumber].processor_req_l > 0)
 				{
-					// schedule with low processor option with deadline flexibilty
+					// schedule with low processor option with deadline flexibility
 					RTGS_DecrementCpuJobCount(jobAttributesList, jobNumber);
 					jobAttributesList[jobNumber].processor_req = jobAttributesList[jobNumber].processor_req_l;
 					jobAttributesList[jobNumber].execution_time = jobAttributesList[jobNumber].execution_time_l;
@@ -721,7 +721,7 @@ static int mode_3_enhanced_method(
 		{
 			if (GLOBAL_RTGS_DEBUG_MSG > 1)
 			{
-				printf("Jod:%d -- Schedule Method:3 Can not be used as deadline is not flexible\n", jobNumber);
+				printf("Job:%d -- Schedule Method:3 Can not be used as deadline is not flexible\n", jobNumber);
 			}
 		}
 	}
@@ -811,7 +811,7 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 				}
 				if (GLOBAL_RTGS_DEBUG_MSG > 1)
 				{
-					printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", jobNumber, jobAttributesList[jobNumber].rtgs_method, jobAttributesList[jobNumber].rtgs_level);
+					printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", jobNumber, jobAttributesList[jobNumber].rtgs_method, jobAttributesList[jobNumber].rtgs_level);
 				}
 				jobNumber++;
 			}
@@ -852,7 +852,7 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 					}
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
-						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
+						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
 					}
 					start_t = RTGS_GetClockCounter();
 					processorsAvailable = Mode_3_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
@@ -871,7 +871,7 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 					}
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
-						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
+						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
 					}
 				}
 				else
@@ -896,7 +896,7 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 					}
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
-						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
+						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
 					}
 					start_t = RTGS_GetClockCounter();
 					processorsAvailable = Mode_3_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList, &jobScheduledQueueList);
@@ -915,7 +915,7 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 					}
 					if (GLOBAL_RTGS_DEBUG_MSG > 1)
 					{
-						printf("Jod:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
+						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
 					}
 				}
 			}
@@ -937,14 +937,11 @@ int RTGS_mode_3(char *jobsListFileName, char *releaseTimeFilename)
 	if (maxReleases != 0)
 	{
 
-		if (GLOBAL_RTGS_DEBUG_MSG)
-		{
-			printf("******* Scheduler Results *******\n");
-			printf("RTGS Method:%d RTGS Mode:3\n", GLOBAL_RTGS_METHOD);
-			printf("Total Jobs Scheduled -- %d\n", kernelMax);
-			printf("	GPU Scheduled Jobs    -- %d\n", GLOBAL_GPU_JOBS);
-			printf("	Jobs Sent Back To CPU -- %d\n", GLOBAL_CPU_JOBS);
-		}
+		printf("******* Scheduler Results *******\n");
+		printf("RTGS Method:%d RTGS Mode:3\n", GLOBAL_RTGS_METHOD);
+		printf("Total Jobs Scheduled -- %d\n", kernelMax);
+		printf("	GPU Scheduled Jobs    -- %d\n", GLOBAL_GPU_JOBS);
+		printf("	Jobs Sent Back To CPU -- %d\n", GLOBAL_CPU_JOBS);
 
 		if (RTGS_PrintScheduleSummary(3, kernelMax, jobAttributesList))
 		{

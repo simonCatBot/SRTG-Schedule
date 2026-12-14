@@ -174,6 +174,9 @@ int RTGS_book_keeper
 		// Schedule the jobAttributesList to be released in a future time
 		processors_available = dispatch->processors_unavailable(jobAttributesList, jobNumber, present_time,
 			processors_available, processorsAllocatedList, jobScheduledQueueList);
+		// Safety net: AEAP/ALAP paths may return without marking an unschedulable job as CPU
+		// when no prior reservations exist (e.g. processor_req > maxProcessors).
+		RTGS_FinalizeCpuJob(jobAttributesList, jobNumber, label);
 	}
 	PROFILER_STOP(SRTG, Kernel_book_keeper)
 	return processors_available;
