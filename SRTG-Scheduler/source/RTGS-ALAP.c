@@ -24,7 +24,7 @@ int ALAP
 
 	// fail case return
 	if (present_time >= job_release_time) {
-		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].completion_time = -1;
 		jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -41,7 +41,7 @@ int ALAP
 		int processorsInUse = jobAttributesList[jobNumber].processor_req;
 		int schedule_method = RTGS_SCHEDULE_METHOD_ALAP;
 
-		jobAttributesList[jobNumber].schedule_hardware = 1;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 		jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -80,7 +80,7 @@ int ALAP
 				count++;
 			}
 			processorsDistList = clean_list(processorsDistList);
-			jobAttributesList[jobNumber].schedule_hardware = 2;
+			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
 			jobAttributesList[jobNumber].completion_time = -1;
 			jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -101,7 +101,7 @@ int ALAP
 				int processorsInUse = jobAttributesList[jobNumber].processor_req;
 				int schedule_method = RTGS_SCHEDULE_METHOD_ALAP;
 
-				jobAttributesList[jobNumber].schedule_hardware = 1;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 				jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -129,7 +129,7 @@ int ALAP
 	if (jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_UNKNOWN)
 	{
 		processorsDistList = clean_list(processorsDistList);
-		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].completion_time = -1;
 		jobAttributesList[jobNumber].scheduled_execution = -1;

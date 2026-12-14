@@ -1,5 +1,5 @@
 [![Build Status](https://github.com/simonCatBot/SRTG-Schedule/actions/workflows/build-and-test.yml/badge.svg?branch=version-2.0)](https://github.com/simonCatBot/SRTG-Schedule/actions/workflows/build-and-test.yml)
-[![codecov](https://codecov.io/gh/kiritigowda/SRTG-Schedule/branch/master/graph/badge.svg)](https://codecov.io/gh/kiritigowda/SRTG-Schedule)
+[![codecov](https://codecov.io/gh/simonCatBot/SRTG-Schedule/branch/master/graph/badge.svg)](https://codecov.io/gh/simonCatBot/SRTG-Schedule)
 
 # Dynamic Schedule Management Framework For GPUs
 

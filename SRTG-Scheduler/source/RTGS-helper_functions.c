@@ -844,6 +844,26 @@ void RTGS_DecrementCpuJobCount(jobAttributes *jobAttributesList, int jobNumber)
 	}
 }
 
+//! \brief Mark an unscheduled job as CPU and increment GLOBAL_CPU_JOBS if needed.
+//!        Used as a safety net after AEAP/ALAP paths that may leave the job
+//!        in RTGS_HARDWARE_UNKNOWN when no reservations are available.
+void RTGS_FinalizeCpuJob(jobAttributes *jobAttributesList, int jobNumber, const char *label)
+{
+	if (jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_GPU &&
+	    jobAttributesList[jobNumber].schedule_hardware != RTGS_HARDWARE_CPU)
+	{
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
+		jobAttributesList[jobNumber].rescheduled_execution = -1;
+		jobAttributesList[jobNumber].completion_time = -1;
+		jobAttributesList[jobNumber].scheduled_execution = -1;
+		GLOBAL_CPU_JOBS++;
+		if (GLOBAL_RTGS_DEBUG_MSG > 1)
+		{
+			printf("%s:: Job:%d cannot be scheduled, sent to CPU\n", label ? label : "Finalize", jobNumber);
+		}
+	}
+}
+
 //Ascending insert function
 scheduledResourceNode *ascending_insert(
 	scheduledResourceNode *head,

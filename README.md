@@ -1,8 +1,8 @@
 [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![doc](https://img.shields.io/badge/doc-readthedocs-blueviolet)](https://kiritigowda.com/SRTG-Schedule/)
+[![doc](https://img.shields.io/badge/doc-readthedocs-blueviolet)](https://simonCatBot.github.io/SRTG-Schedule/)
 [![Build Status](https://github.com/simonCatBot/SRTG-Schedule/actions/workflows/build-and-test.yml/badge.svg?branch=version-2.0)](https://github.com/simonCatBot/SRTG-Schedule/actions/workflows/build-and-test.yml)
-[![codecov](https://codecov.io/gh/kiritigowda/SRTG-Schedule/branch/master/graph/badge.svg)](https://codecov.io/gh/kiritigowda/SRTG-Schedule)
-[![CodeFactor](https://www.codefactor.io/repository/github/kiritigowda/srtg-schedule/badge)](https://www.codefactor.io/repository/github/kiritigowda/srtg-schedule)
+[![codecov](https://codecov.io/gh/simonCatBot/SRTG-Schedule/branch/master/graph/badge.svg)](https://codecov.io/gh/simonCatBot/SRTG-Schedule)
+[![CodeFactor](https://www.codefactor.io/repository/github/simonCatBot/srtg-schedule/badge)](https://www.codefactor.io/repository/github/simonCatBot/srtg-schedule)
 
 # Dynamic Schedule Management Framework For GPUs
 
@@ -13,7 +13,7 @@ A schedule management framework for aperiodic soft-real-time jobs that may be us
 [Soft-Real-Time GP-GPU Scheduler](SRTG-Scheduler) (SRTG-Scheduler) is a dynamic scheduler for aperiodic soft-real-time jobs on GPU based architectures, with a simple, easy-to-use command-line interface (CLI). The SRTG-Scheduler is provided under the [MIT license](https://opensource.org/licenses/MIT). It is currently supported on Windows, Linux, and macOS platforms.
 
 ### Latest SRTG-Scheduler
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/kiritigowda/SRTG-Schedule?style=for-the-badge)](https://github.com/kiritigowda/SRTG-Schedule/releases)
+[![GitHub release (latest by date)](https://img.shields.io/github/v/release/simonCatBot/SRTG-Schedule?style=for-the-badge)](https://github.com/simonCatBot/SRTG-Schedule/releases)
 
 ## Dynamic schedule management framework for soft-real-time jobs on GPU based architectures
 

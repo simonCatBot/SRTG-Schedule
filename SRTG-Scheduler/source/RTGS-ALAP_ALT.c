@@ -39,7 +39,7 @@ int alap_advanced_reject_job(
 	jobAttributes *jobAttributesList,
 	int processors_available)
 {
-	jobAttributesList[jobNumber].schedule_hardware = 2;
+	jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 	jobAttributesList[jobNumber].rescheduled_execution = -1;
 	jobAttributesList[jobNumber].completion_time = -1;
 	jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -80,7 +80,7 @@ int ALAP_advanced
 
 	// fail case return
 	if (present_time >= job_release_time) {
-		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].completion_time = -1;
 		jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -136,7 +136,7 @@ int ALAP_advanced
 			}
 			lastALAPJobScheduled = GLOBAL_preScheduleList;
 
-			jobAttributesList[jobNumber].schedule_hardware = 1;
+			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
 			jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 			jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -172,7 +172,7 @@ int ALAP_advanced
 			}
 			lastALAPJobScheduled = GLOBAL_preScheduleList;
 
-			jobAttributesList[jobNumber].schedule_hardware = 1;
+			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
 			jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 			jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -210,7 +210,7 @@ int ALAP_advanced
 				}
 				lastALAPJobScheduled = GLOBAL_preScheduleList;
 
-				jobAttributesList[jobNumber].schedule_hardware = 1;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 				jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -233,7 +233,7 @@ int ALAP_advanced
 	}
 	else
 	{
-		jobAttributesList[jobNumber].schedule_hardware = 2;
+		jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 		jobAttributesList[jobNumber].rescheduled_execution = -1;
 		jobAttributesList[jobNumber].completion_time = -1;
 		jobAttributesList[jobNumber].scheduled_execution = -1;

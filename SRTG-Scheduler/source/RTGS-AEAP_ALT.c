@@ -76,7 +76,7 @@ int AEAP_advanced
 					int presentTime = present_time;
 					int schedule_method = RTGS_SCHEDULE_METHOD_AEAP;
 
-					jobAttributesList[jobNumber].schedule_hardware = 1;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 					jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -116,7 +116,7 @@ int AEAP_advanced
 				int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 				int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-				jobAttributesList[jobNumber].schedule_hardware = 1;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 				jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -130,7 +130,7 @@ int AEAP_advanced
 			}
 			else
 			{
-				jobAttributesList[jobNumber].schedule_hardware = 2;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].completion_time = -1;
 				jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -167,7 +167,7 @@ int AEAP_advanced
 					int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 					int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-					jobAttributesList[jobNumber].schedule_hardware = 1;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 					jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -181,7 +181,7 @@ int AEAP_advanced
 				}
 				else
 				{
-					jobAttributesList[jobNumber].schedule_hardware = 2;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].completion_time = -1;
 					jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -208,7 +208,7 @@ int AEAP_advanced
 					int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 					int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-					jobAttributesList[jobNumber].schedule_hardware = 1;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 					jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -222,7 +222,7 @@ int AEAP_advanced
 				}
 				else
 				{
-					jobAttributesList[jobNumber].schedule_hardware = 2;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].completion_time = -1;
 					jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -255,7 +255,7 @@ int AEAP_advanced
 
 				if (jobAttributesList[jobNumber].execution_time + latestProcessorRelTime > jobAttributesList[jobNumber].deadline)
 				{
-					jobAttributesList[jobNumber].schedule_hardware = 2;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].completion_time = -1;
 					jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -278,7 +278,7 @@ int AEAP_advanced
 						int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 						int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-						jobAttributesList[jobNumber].schedule_hardware = 1;
+						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 						jobAttributesList[jobNumber].rescheduled_execution = -1;
 						jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -301,7 +301,7 @@ int AEAP_advanced
 						int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 						int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-						jobAttributesList[jobNumber].schedule_hardware = 1;
+						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 						jobAttributesList[jobNumber].rescheduled_execution = -1;
 						jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -364,7 +364,7 @@ int AEAP_advanced
 				int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 				int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-				jobAttributesList[jobNumber].schedule_hardware = 1;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 				jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -378,7 +378,7 @@ int AEAP_advanced
 			}
 			else
 			{
-				jobAttributesList[jobNumber].schedule_hardware = 2;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].completion_time = -1;
 				jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -408,7 +408,7 @@ int AEAP_advanced
 			// fail case return
 			if (jobAttributesList[jobNumber].execution_time + processorsReleaseTime > jobAttributesList[jobNumber].deadline)
 			{
-				jobAttributesList[jobNumber].schedule_hardware = 2;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].completion_time = -1;
 				jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -433,7 +433,7 @@ int AEAP_advanced
 
 				if (jobAttributesList[jobNumber].execution_time + latestProcessorRelTime > jobAttributesList[jobNumber].deadline)
 				{
-					jobAttributesList[jobNumber].schedule_hardware = 2;
+					jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 					jobAttributesList[jobNumber].rescheduled_execution = -1;
 					jobAttributesList[jobNumber].completion_time = -1;
 					jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -456,7 +456,7 @@ int AEAP_advanced
 						int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 						int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-						jobAttributesList[jobNumber].schedule_hardware = 1;
+						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 						jobAttributesList[jobNumber].rescheduled_execution = -1;
 						jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -480,7 +480,7 @@ int AEAP_advanced
 						int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 						int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-						jobAttributesList[jobNumber].schedule_hardware = 1;
+						jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 						jobAttributesList[jobNumber].rescheduled_execution = -1;
 						jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 						jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -543,7 +543,7 @@ int AEAP_advanced
 				int processor_release_time = job_release_time + jobAttributesList[jobNumber].execution_time;
 				int schedule_method = RTGS_SCHEDULE_METHOD_AEAP_ADVANCED;
 
-				jobAttributesList[jobNumber].schedule_hardware = 1;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].scheduled_execution = job_release_time;
 				jobAttributesList[jobNumber].completion_time = jobAttributesList[jobNumber].execution_time + job_release_time;
@@ -557,7 +557,7 @@ int AEAP_advanced
 			}
 			else
 			{
-				jobAttributesList[jobNumber].schedule_hardware = 2;
+				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;
 				jobAttributesList[jobNumber].completion_time = -1;
 				jobAttributesList[jobNumber].scheduled_execution = -1;
@@ -571,7 +571,7 @@ int AEAP_advanced
 		}
 	}
 	// exit case
-	jobAttributesList[jobNumber].schedule_hardware = 2;
+	jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_CPU;
 	jobAttributesList[jobNumber].rescheduled_execution = -1;
 	jobAttributesList[jobNumber].completion_time = -1;
 	jobAttributesList[jobNumber].scheduled_execution = -1;
