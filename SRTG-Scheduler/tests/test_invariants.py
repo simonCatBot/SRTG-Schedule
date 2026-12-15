@@ -167,6 +167,8 @@ def main():
     parser.add_argument("--count", type=int, default=100, help="Jobs per set")
     parser.add_argument("--max-gcu", type=int, default=16, help="Max GCUs per job")
     parser.add_argument("--max-time", type=int, default=500, help="Time horizon")
+    parser.add_argument("--max-per-release", type=int, default=2, help="Max jobs released per tick")
+    parser.add_argument("--min-per-release", type=int, default=1, help="Min jobs released per tick")
     parser.add_argument("--methods", default="0,1,2", help="Comma-separated methods to test")
     parser.add_argument("--modes", default="1,2,3,4,5,99", help="Comma-separated modes to test")
     parser.add_argument("--seed", type=int, default=None, help="Random seed")
@@ -186,7 +188,10 @@ def main():
     for run in range(args.runs):
         seed = rng_seed + run
         jobs = generate_jobs(args.count, args.max_gcu, args.max_time, seed=seed)
-        releases = generate_releases(args.count, args.max_time, seed=seed)
+        releases = generate_releases(
+            args.count, args.max_time, args.max_per_release,
+            seed=seed, min_per_release=args.min_per_release
+        )
 
         run_dir = os.path.join(work_base, f"run_{run:04d}")
         os.makedirs(run_dir, exist_ok=True)

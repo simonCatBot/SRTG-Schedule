@@ -146,6 +146,29 @@ add_test(
             --debug 1
 )
 
+# Issue #46: batch release regression — releases up to 4 jobs per tick.
+add_test(
+    NAME mode_regression_batch_release
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/run_mode_tests_batch.py"
+            --exe "${SCHEDULER_EXE}"
+            --jobs "${CMAKE_CURRENT_BINARY_DIR}/batch-jobs.csv"
+            --releases "${CMAKE_CURRENT_BINARY_DIR}/batch-releases.csv"
+            --modes "1,2,3,4,5,99"
+            --count 50 --max-gcu 16 --max-time 300 --max-per-release 4
+)
+
+# Issue #46: randomized invariants with batched releases (1-4 jobs per tick).
+add_test(
+    NAME randomized_invariants_batch
+    COMMAND Python3::Interpreter
+            "${TEST_DIR}/test_invariants.py"
+            --exe "${SCHEDULER_EXE}"
+            --runs 30 --count 30 --seed 2026
+            --max-per-release 4
+    WORKING_DIRECTORY "${TEST_DIR}"
+)
+
 # Phase 4: randomized property-based invariant tests.
 # The generator and checker are kept in the tests source directory so imports
 # resolve without extra PYTHONPATH setup.

@@ -90,14 +90,15 @@ def generate_jobs(
     return jobs
 
 
-def generate_releases(count, max_time, max_per_release=2, seed=None):
-    """Generate release times with 1..max_per_release jobs per time tick."""
+def generate_releases(count, max_time, max_per_release=2, seed=None, min_per_release=1):
+    """Generate release times with min..max_per_release jobs per time tick."""
     rng = random.Random(seed)
     releases = {}
     remaining = count
     t = 0
+    min_per = max(1, min(min_per_release, max_per_release))
     while remaining > 0:
-        n = min(rng.randint(1, max_per_release), remaining)
+        n = min(rng.randint(min_per, max_per_release), remaining)
         releases[t] = releases.get(t, 0) + n
         remaining -= n
         t += rng.randint(1, max(1, int(max_time / count * 2)))
@@ -142,6 +143,7 @@ def main():
     parser.add_argument("--max-gcu", type=int, default=16, help="Maximum GCUs per job")
     parser.add_argument("--max-time", type=int, default=500, help="Maximum deadline/time horizon")
     parser.add_argument("--max-per-release", type=int, default=2, help="Max jobs released per tick")
+    parser.add_argument("--min-per-release", type=int, default=1, help="Min jobs released per tick")
     parser.add_argument("--even-bias", action="store_true", default=True, help="Request even GCU counts")
     parser.add_argument("--odd-bias", action="store_true", help="Request odd/random GCU counts")
     parser.add_argument("--seed", type=int, default=None, help="Random seed")
@@ -153,7 +155,8 @@ def main():
         even_bias=even_bias, seed=args.seed
     )
     releases = generate_releases(
-        args.count, args.max_time, args.max_per_release, seed=args.seed
+        args.count, args.max_time, args.max_per_release, seed=args.seed,
+        min_per_release=args.min_per_release
     )
     write_jobs_csv(args.jobs, jobs)
     write_releases_csv(args.releases, releases)
