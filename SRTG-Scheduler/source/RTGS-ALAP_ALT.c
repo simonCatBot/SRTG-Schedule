@@ -51,6 +51,20 @@ int alap_advanced_reject_job(
 	return processors_available;
 }
 
+//! Mark existing preScheduleList reservations as split at split_time so that
+//! gap-filling algorithms can account for the reduced allocation after the
+//! split while still seeing the original GCU demand before it.
+static void mark_split_reservations(int split_time)
+{
+	genericBackupNode *walk = GLOBAL_preScheduleList;
+	while (walk != NULL) {
+		if (walk->split_time == -1 && walk->processor_release_time > split_time) {
+			walk->split_time = split_time;
+		}
+		walk = walk->next;
+	}
+}
+
 int ALAP_advanced
 (
 	jobAttributes *jobAttributesList,
@@ -135,6 +149,7 @@ int ALAP_advanced
 				lastALAPJobScheduled = lastALAPJobScheduled->next;
 			}
 			lastALAPJobScheduled = GLOBAL_preScheduleList;
+			mark_split_reservations(job_release_time);
 
 			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
@@ -171,6 +186,7 @@ int ALAP_advanced
 				lastALAPJobScheduled = lastALAPJobScheduled->next;
 			}
 			lastALAPJobScheduled = GLOBAL_preScheduleList;
+			mark_split_reservations(job_release_time);
 
 			jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 			jobAttributesList[jobNumber].rescheduled_execution = -1;
@@ -209,6 +225,7 @@ int ALAP_advanced
 					lastALAPJobScheduled = lastALAPJobScheduled->next;
 				}
 				lastALAPJobScheduled = GLOBAL_preScheduleList;
+				mark_split_reservations(job_release_time);
 
 				jobAttributesList[jobNumber].schedule_hardware = RTGS_HARDWARE_GPU;
 				jobAttributesList[jobNumber].rescheduled_execution = -1;

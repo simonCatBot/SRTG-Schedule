@@ -685,6 +685,7 @@ genericBackupNode *ascending_insert_preScheduledJobs(
 	temp1->processor_release_time = processor_release_time;
 	temp1->processors_allocated = processors_allocated;
 	temp1->processors_requested = processors_allocated;
+	temp1->split_time = -1;
 	temp1->next = NULL;
 
 	if (head == NULL)

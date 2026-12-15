@@ -183,6 +183,7 @@ struct jobBackupList
 	int processor_release_time;
 	int processors_allocated;
 	int processors_requested;
+	int split_time;           /*!< split point from ALAP_advanced reservation splitting; -1 if unsplit */
 	struct jobBackupList *next;
 };
 //! \brief backup job scheduled info
