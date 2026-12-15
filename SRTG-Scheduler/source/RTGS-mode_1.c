@@ -204,149 +204,68 @@ int RTGS_mode_1(char *jobsListFileName, char *releaseTimeFilename)
 
 		if (releaseTimeInfo[numReleases].release_time == presentTime)
 		{
-
-			if (releaseTimeInfo[numReleases].num_job_released == 1)
+			int batchCount = releaseTimeInfo[numReleases].num_job_released;
+			if (batchCount < 0 || batchCount > 32)
 			{
+				printf("RTGS Mode 1 ERROR -- Invalid batch release count %d\n", batchCount);
+				return RTGS_ERROR_INVALID_PARAMETERS;
+			}
+
+			if (batchCount > 0 && GLOBAL_RTGS_DEBUG_MSG > 1)
+			{
+				printf("\nRTGS Mode 1 -- Total GCUs Available at time %d = %d\n", presentTime, processorsAvailable);
+			}
+
+			int batchIndices[32];
+			for (int b = 0; b < batchCount; b++)
+			{
+				int idx = jobNumber + b;
+				jobAttributesList[idx].release_time = presentTime;
+				batchIndices[b] = idx;
+			}
+			for (int i = 0; i < batchCount; i++)
+			{
+				for (int j = i + 1; j < batchCount; j++)
+				{
+					if (jobAttributesList[batchIndices[j]].deadline < jobAttributesList[batchIndices[i]].deadline)
+					{
+						int tmp = batchIndices[i];
+						batchIndices[i] = batchIndices[j];
+						batchIndices[j] = tmp;
+					}
+				}
+			}
+
+			for (int b = 0; b < batchCount; b++)
+			{
+				int currentJob = batchIndices[b];
 				if (GLOBAL_RTGS_DEBUG_MSG > 1)
 				{
-					printf("\nRTGS Mode 1 -- Total GCUs Available at time %d = %d\n", presentTime, processorsAvailable);
-					printf("RTGS Mode 1 -- Job-%d Released\n", jobNumber);
+					printf("RTGS Mode 1 -- Job-%d Released\n", currentJob);
 				}
-				jobAttributesList[jobNumber].release_time = presentTime;
-				// handling the released jobAttributesList by the book-keeper
 				int64_t start_t = RTGS_GetClockCounter();
-				processorsAvailable = Mode_1_book_keeper(jobAttributesList, jobNumber, processorsAvailable, presentTime,
-														 &processorsAllocatedList);
+				processorsAvailable = Mode_1_book_keeper(jobAttributesList, currentJob, processorsAvailable, presentTime,
+															 &processorsAllocatedList);
 				int64_t end_t = RTGS_GetClockCounter();
 				int64_t freq = RTGS_GetClockFrequency();
-				float factor = 1000.0f / (float)freq; // to convert clock counter to ms
+				float factor = 1000.0f / (float)freq;
 				float SchedulerOverhead = (float)((end_t - start_t) * factor);
-				jobAttributesList[jobNumber].schedule_overhead = SchedulerOverhead;
-				// Enhanced Scheduler Methods
-				if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU)
+				jobAttributesList[currentJob].schedule_overhead = SchedulerOverhead;
+				if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[currentJob].schedule_hardware == RTGS_HARDWARE_CPU)
 				{
 					int64_t start_t_e = RTGS_GetClockCounter();
-					processorsAvailable = mode_1_enhanced_method(jobAttributesList, jobNumber, processorsAvailable, presentTime,
+					processorsAvailable = mode_1_enhanced_method(jobAttributesList, currentJob, processorsAvailable, presentTime,
 																 &processorsAllocatedList);
 					int64_t end_t_e = RTGS_GetClockCounter();
 					float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
-					jobAttributesList[jobNumber].schedule_overhead = jobAttributesList[jobNumber].schedule_overhead + SchedulerOverhead_e;
+					jobAttributesList[currentJob].schedule_overhead = jobAttributesList[currentJob].schedule_overhead + SchedulerOverhead_e;
 				}
 				if (GLOBAL_RTGS_DEBUG_MSG > 1)
 				{
-					printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", jobNumber, jobAttributesList[jobNumber].rtgs_method, jobAttributesList[jobNumber].rtgs_level);
-				}
-				jobNumber++;
-			}
-			else if (releaseTimeInfo[numReleases].num_job_released == 2)
-			{
-				int k1 = jobNumber;
-				jobNumber++;
-				int k2 = jobNumber;
-				jobNumber++;
-				jobAttributesList[k1].release_time = presentTime;
-				jobAttributesList[k2].release_time = presentTime;
-
-				if (GLOBAL_RTGS_DEBUG_MSG > 1)
-				{
-					printf("\nRTGS Mode 1 -- Total GCUs Available at time %d = %d\n", presentTime, processorsAvailable);
-					printf("RTGS Mode 1 -- Job-%d Released\n", k1);
-					printf("RTGS Mode 1 -- Job-%d Released\n", k2);
-				}
-				if (jobAttributesList[k1].deadline <= jobAttributesList[k2].deadline)
-				{
-					// handling the released jobAttributesList by the book-keeper
-					int64_t start_t = RTGS_GetClockCounter();
-					processorsAvailable = Mode_1_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList);
-					int64_t end_t = RTGS_GetClockCounter();
-					int64_t freq = RTGS_GetClockFrequency();
-					float factor = 1000.0f / (float)freq; // to convert clock counter to ms
-					float SchedulerOverhead = (float)((end_t - start_t) * factor);
-					jobAttributesList[k1].schedule_overhead = SchedulerOverhead;
-					// Enhanced Scheduler Methods
-					if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[k1].schedule_hardware == RTGS_HARDWARE_CPU)
-					{
-						int64_t start_t_e = RTGS_GetClockCounter();
-						processorsAvailable = mode_1_enhanced_method(jobAttributesList, k1, processorsAvailable, presentTime,
-																	 &processorsAllocatedList);
-						int64_t end_t_e = RTGS_GetClockCounter();
-						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
-						jobAttributesList[k1].schedule_overhead = jobAttributesList[k1].schedule_overhead + SchedulerOverhead_e;
-					}
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
-					}
-					start_t = RTGS_GetClockCounter();
-					processorsAvailable = Mode_1_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList);
-					end_t = RTGS_GetClockCounter();
-					SchedulerOverhead = (float)((end_t - start_t) * factor);
-					jobAttributesList[k2].schedule_overhead = SchedulerOverhead;
-					// Enhanced Scheduler Methods
-					if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[k2].schedule_hardware == RTGS_HARDWARE_CPU)
-					{
-						int64_t start_t_e = RTGS_GetClockCounter();
-						processorsAvailable = mode_1_enhanced_method(jobAttributesList, k2, processorsAvailable, presentTime,
-																	 &processorsAllocatedList);
-						int64_t end_t_e = RTGS_GetClockCounter();
-						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
-						jobAttributesList[k2].schedule_overhead = jobAttributesList[k2].schedule_overhead + SchedulerOverhead_e;
-					}
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
-					}
-				}
-				else
-				{
-					// handling the released jobAttributesList by the book-keeper
-					int64_t start_t = RTGS_GetClockCounter();
-					processorsAvailable = Mode_1_book_keeper(jobAttributesList, k2, processorsAvailable, presentTime, &processorsAllocatedList);
-					int64_t end_t = RTGS_GetClockCounter();
-					int64_t freq = RTGS_GetClockFrequency();
-					float factor = 1000.0f / (float)freq; // to convert clock counter to ms
-					float SchedulerOverhead = (float)((end_t - start_t) * factor);
-					jobAttributesList[k2].schedule_overhead = SchedulerOverhead;
-					// Enhanced Scheduler Methods
-					if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[k2].schedule_hardware == RTGS_HARDWARE_CPU)
-					{
-						int64_t start_t_e = RTGS_GetClockCounter();
-						processorsAvailable = mode_1_enhanced_method(jobAttributesList, k2, processorsAvailable, presentTime,
-																	 &processorsAllocatedList);
-						int64_t end_t_e = RTGS_GetClockCounter();
-						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
-						jobAttributesList[k2].schedule_overhead = jobAttributesList[k2].schedule_overhead + SchedulerOverhead_e;
-					}
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k2, jobAttributesList[k2].rtgs_method, jobAttributesList[k2].rtgs_level);
-					}
-					start_t = RTGS_GetClockCounter();
-					processorsAvailable = Mode_1_book_keeper(jobAttributesList, k1, processorsAvailable, presentTime, &processorsAllocatedList);
-					end_t = RTGS_GetClockCounter();
-					SchedulerOverhead = (float)((end_t - start_t) * factor);
-					jobAttributesList[k1].schedule_overhead = SchedulerOverhead;
-					// Enhanced Scheduler Methods
-					if (GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE && jobAttributesList[k1].schedule_hardware == RTGS_HARDWARE_CPU)
-					{
-						int64_t start_t_e = RTGS_GetClockCounter();
-						processorsAvailable = mode_1_enhanced_method(jobAttributesList, k1, processorsAvailable, presentTime,
-																	 &processorsAllocatedList);
-						int64_t end_t_e = RTGS_GetClockCounter();
-						float SchedulerOverhead_e = (float)((end_t_e - start_t_e) * factor);
-						jobAttributesList[k1].schedule_overhead = jobAttributesList[k1].schedule_overhead + SchedulerOverhead_e;
-					}
-					if (GLOBAL_RTGS_DEBUG_MSG > 1)
-					{
-						printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", k1, jobAttributesList[k1].rtgs_method, jobAttributesList[k1].rtgs_level);
-					}
+					printf("Job:%d -- Scheduled Method:%d Scheduled Level:%d\n", currentJob, jobAttributesList[currentJob].rtgs_method, jobAttributesList[currentJob].rtgs_level);
 				}
 			}
-			else
-			{
-				printf("RTGS Mode 1 ERROR --  RTGS_ERROR_NOT_IMPLEMENTED\n");
-				return RTGS_ERROR_NOT_IMPLEMENTED;
-			}
+			jobNumber += batchCount;
 
 			numReleases++;
 			if (numReleases > maxReleases)
