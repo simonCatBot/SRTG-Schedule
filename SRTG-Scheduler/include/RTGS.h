@@ -234,6 +234,7 @@ extern int GLOBAL_CPU_JOBS;
 extern int GLOBAL_RELEASE_TIME[MAX_RUN_TIME];
 extern int GLOBAL_MAX_PROCESSORS;
 extern int GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT;
+extern int GLOBAL_LAST_RELEASE_TIME;    // last job release time (Mode 5 optimizer horizon)
 extern genericBackupNode *GLOBAL_preScheduleList;
 
 // debug message setup variable
@@ -340,6 +341,10 @@ int ALAP_advanced(jobAttributes *jobAttibutesList, int jobNumber, int present_ti
 //! \brief Function to
 int ALAP_improve(jobAttributes *jobAttibutesList, int jobNumber, int present_time, int processors_available,
 				 scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
+
+//! \brief Function to compact compute-intensive ALAP reservations and re-try a rejected non-CI job.
+int Optimize_Compute_Intensive(jobAttributes *jobAttributesList, int jobNumber, int present_time, int processors_available,
+							   scheduledResourceNode **processorsAllocatedList, scheduledResourceNode **jobScheduledQueueList);
 
 /***************************************************************
 					helper functions

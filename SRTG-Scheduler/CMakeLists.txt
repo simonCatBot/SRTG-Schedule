@@ -53,6 +53,7 @@ set(SCHEDULER_SOURCES
     source/RTGS-mode_3.c
     source/RTGS-mode_4.c
     source/RTGS-mode_5.c
+    source/RTGS-Optimize_Compute_Intensive.c
     source/RTGS-queue_handler.c
     )
 

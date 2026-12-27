@@ -13,6 +13,7 @@ int GLOBAL_CPU_JOBS;
 int GLOBAL_RELEASE_TIME[MAX_RUN_TIME];
 int GLOBAL_MAX_PROCESSORS;
 int GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT;
+int GLOBAL_LAST_RELEASE_TIME;
 genericBackupNode *GLOBAL_preScheduleList;
 
 // debug message setup variable

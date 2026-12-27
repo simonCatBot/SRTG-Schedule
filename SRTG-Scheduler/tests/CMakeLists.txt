@@ -169,6 +169,12 @@ add_test(
     WORKING_DIRECTORY "${TEST_DIR}"
 )
 
+# Regression test for compute-intensive ALAP compaction (Issue #52)
+add_executable(test_Optimize_Compute_Intensive test_Optimize_Compute_Intensive.c)
+target_include_directories(test_Optimize_Compute_Intensive PRIVATE ../include)
+target_link_libraries(test_Optimize_Compute_Intensive srtg_core)
+add_test(NAME optimize_compute_intensive COMMAND test_Optimize_Compute_Intensive)
+
 # Regression test for jobs requesting more GCUs than the scheduler has.
 add_test(
     NAME over_request_regression
