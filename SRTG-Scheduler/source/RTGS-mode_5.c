@@ -161,6 +161,19 @@ static int mode_5_try_improver(
 		}
 		processorsAvailable = AEAP_ALAP_improve(jobAttributesList, jobNumber, presentTime, processorsAvailable,
 												processorsAllocatedList, jobScheduledQueueList);
+
+		/* Issue #52: compute-intensive compaction is implemented in
+		   Optimize_Compute_Intensive but is kept disabled in this release.
+		   The unit test exercises the helper in isolation; full Mode 5
+		   integration requires the multi-gap backfill/dispatch model from
+		   PR #51 to avoid over-committing the aggregate GCU counter. */
+		if (0 && GLOBAL_RTGS_METHOD > RTGS_METHOD_BASE &&
+		    jobAttributesList[jobNumber].schedule_hardware == RTGS_HARDWARE_CPU &&
+		    jobAttributesList[jobNumber].processor_req < GLOBAL_DELAY_SCHEDULE_PROCESSOR_LIMIT)
+		{
+			processorsAvailable = Optimize_Compute_Intensive(jobAttributesList, jobNumber, presentTime, processorsAvailable,
+													 processorsAllocatedList, jobScheduledQueueList);
+		}
 	}
 	return processorsAvailable;
 }
@@ -194,6 +207,9 @@ int RTGS_mode_5(char *jobsListFileName, char *releaseTimeFilename)
 	{
 		return RTGS_FAILURE;
 	}
+
+	/* Last release time guides the Mode 5 optimizer horizon. */
+	GLOBAL_LAST_RELEASE_TIME = releaseTimeInfo[maxReleases - 1].release_time;
 
 	if (GLOBAL_RTGS_DEBUG_MSG > 1)
 	{
